@@ -27,7 +27,7 @@ function ClearRoomForEntity(e)assert(e~=1 and alive[e]);rooms[e]=nil end
 function CreatePed(_,model,x,y,z,h,network) assert(model==3 and z< -1 and not network and not alive[actorId]);alive[actorId]=true;return actorId end
 function ClonePedToTarget(p,a)assert(p==1 and a==actorId)end
 function SetEntityNoCollisionEntity(a,b)assert((a==1 and b==actorId) or (a==actorId and b==1))end
-function SetEntityLocallyInvisible(p) assert(p==1) end
+function SetEntityLocallyInvisible(p) assert(p==1 or p==actorId) end
 function FreezeEntityPosition(p,on) assert(p==actorId and on) end
 function SetBlockingOfNonTemporaryEvents()end;function SetEntityInvincible()end
 function SetEntityCoordsNoOffset()end;function SetEntityHeading()end;function GetEntityHeading()return 0 end
@@ -52,7 +52,7 @@ function SetIkTarget(...)ik=ik+1 end
 function Wait()coroutine.yield() end
 function CreateThread(f)co=coroutine.create(f);threads=threads+1 end
 function GetOffsetFromEntityGivenWorldCoords(_,x,y,z)return vector3(x,y,z) end
-function SetPedCanArmIk()end
+for _,n in ipairs({'SetPedCanArmIk','SetPedCanHeadIk','SetPedCanLegIk','SetPedCanTorsoIk','SetPedCanPlayAmbientBaseAnims'}) do _G[n]=function(p,on)assert(p==actorId and not on)end end
 function GetConvarInt(name)return 0 end
 function RegisterCommand(n,f)commands[n]=f end
 function AddEventHandler(n,f)hooks[n]=f end
@@ -93,8 +93,9 @@ function SetCamNearClip() end
 function DrawRect() end;function DrawLine() end
 function GetAspectRatio()return 16/9 end
 function SetEntityAnimCurrentTime(p,dict,clip,v)assert(p==actorId,'sought live player animation');if clip=='base' then return end;assert((dict=='olu_wallet_grip_v3' or dict:match('^ow6_grip_')) and clip=='reach');blend=v end
+function GetEntityAnimCurrentTime()return blend end
 function SetEntityAnimSpeed()end
-function TaskPlayAnim(p,dict,clip,_,_,_,flags)if p==1 then assert(dict==WalletSettings.pocket.dict and flags==48);pocketClip=clip;if clip==WalletSettings.pocket.hold then stows=stows+1 end;return end;assert(p==actorId);if dict=='olu_wallet_grip_v3' then handPose=clip=='reach' and flags==49 end end
+function TaskPlayAnim(p,dict,clip,_,_,_,flags)if p==1 then assert(dict==WalletSettings.pocket.dict and flags==48);pocketClip=clip;if clip==WalletSettings.pocket.hold then stows=stows+1 end;return end;assert(p==actorId);if dict=='olu_wallet_grip_v3' then handPose=clip=='reach' and flags==9 end end
 function IsDisabledControlJustPressed(_,k)return k==key end
 function IsDisabledControlPressed(_,k)return k==24 and held end
 local moveAxis=0
@@ -151,7 +152,7 @@ step(25);run(155);cleared();assert(creates==10+#WalletCollection.saddle.slots)
 held=false;commands.walletpreview();run(4);dead=true;step();cleared();dead=false
 commands.walletpreview();run(4);hooks.onResourceStop('olu_wallet');step();cleared()
 for _,kind in ipairs({'saddle','nocturne','fern'}) do
-    commands.walletpreview(0,{kind});step();local r=named[WalletCollection[kind].models.right];local closed=matrices[r];assert(dot(closed.x,B.x)<-.96)
+    commands.walletpreview(0,{kind});run(2);local r=named[WalletCollection[kind].models.right];local closed=matrices[r];assert(dot(closed.x,B.x)<-.96)
     run(41);local half=matrices[r];assert(#(half.p-closed.p)>.02);run(60);assert(dot(matrices[r].x,B.x)>.999)
     for _,slot in ipairs(WalletCollection[kind].slots) do assert(attached[named[slot.model]]==named[WalletCollection[kind].models[slot.page]]) end
     local design=WalletCollection[kind];local counts={cash=0,id=0,card=0}
@@ -199,7 +200,7 @@ end
 blocked();now=now+13000;step();run(140);cleared();assert(coroutine.resume(job) and coroutine.status(job)=='dead')
 blocked();local old=WalletDocs.close;WalletDocs.close=function() error('simulated DUI shutdown error') end
 commands.walletreset();assert(not camLive and not next(alive));WalletDocs.close=old;step();cleared()
-commands.walletpreview();step();assert(camLive);assert(coroutine.resume(job));assert(camLive);commands.walletreset();step();cleared()
+commands.walletpreview();run(2);assert(camLive);assert(coroutine.resume(job));assert(camLive);commands.walletreset();step();cleared()
 print('PASS: stalled inventory RPC times out, manual camera rescue survives DUI failure, stale job cannot touch new view')
 
 commands.walletpreview();run(100);assert(camLive);moveAxis=1;run(18);assert(camLive and alive[actorId]);moveAxis=0;step(177);run(140);cleared()
@@ -208,7 +209,7 @@ print('PASS: walking does not close; Backspace and inventory handoffs fold and e
 
 for i=1,1000 do
     local kind=({'saddle','nocturne','fern','relay','letter','facet','lune','loom'})[i%8+1]
-    commands.walletpreview(0,{kind});step();assert(camLive and alive[actorId]);now=now+2000;step();step(25);now=now+2000;step();now=now+WalletSettings.pocket.doneAt+16;step();cleared()
+    commands.walletpreview(0,{kind});run(2);assert(camLive and alive[actorId]);now=now+2000;step();step(25);now=now+2000;step();now=now+WalletSettings.pocket.doneAt+16;step();cleared()
 end
 assert(stows>=1000);print('PASS: 1000 repeated eight-model open/close cycles; zero owned entities/cameras at every exit')
 
@@ -219,7 +220,7 @@ commands.walletpreview();step();run(6);assert(camLive and alive[actorId]);GetRen
 now=now+2000;step();step(25);now=now+2000;step();now=now+WalletSettings.pocket.doneAt+16;step();cleared()
 print('PASS: transient missing render handle at camera startup does not prematurely close the wallet')
 
-interior,room=12,34;commands.walletpreview(0,{'loom'});step();assert(camLive)
+interior,room=12,34;commands.walletpreview(0,{'loom'});run(2);assert(camLive)
 for e in pairs(alive) do assert(GetRoomKeyFromEntity(e)==34) end
 room=42;run(17);for e in pairs(alive) do assert(GetRoomKeyFromEntity(e)==42) end
 interior,room=0,0;run(17);for e in pairs(alive) do assert(GetInteriorFromEntity(e)==0) end
@@ -229,3 +230,16 @@ for _,kind in ipairs({'fern','loom'}) do
     commands.walletpreview(0,{kind});run(125);writes=0;run(120)
     assert(writes==0,kind..' submitted a stationary pose');print(('stable %s / 120 frames: %d pose writes'):format(kind,writes));commands.walletreset();step();cleared()
 end
+
+-- Inject alternate noisy bone samples and animation-clock drift after opening.
+-- Input is fixed: neither the submitted camera nor the pointer pose may chase them.
+for _,kind in ipairs({'saddle','loom'}) do
+    commands.walletpreview(0,{kind});run(110);if kind=='loom' then for i=1,4 do step(15);run(4) end end;run(160)
+    local eye,aim,phase=pos,focus,blend;local raw=GetPedBoneCoords;local reads,sgn=0,1
+    GetPedBoneCoords=function(p,id,...)local q=raw(p,id,...);if p==actorId then
+        if id==WalletSettings.left then reads=reads+1 end;return q+X*(.009*sgn)
+    end;return q end
+    for i=1,120 do sgn=-sgn;blend=phase+.0003;step();assert(pos==eye and focus==aim and math.abs(blend-phase)<.00001) end
+    assert(reads==0);GetPedBoneCoords=raw;commands.walletreset();step();cleared()
+end
+print('PASS: fixed view and held reach phase under alternating 9 mm bone noise and animation drift')

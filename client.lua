@@ -121,7 +121,7 @@ local function placeLeaves(s,b)
     end
 end
 -- Left palm drives position, not roll: turning the wrist must not invert the camera or hide the printed face.
-local function stage(s,alpha)
+local function supportFrame(s)
     local p=s.actor;local body=P.frame(p);local up=vector3(0,0,1)
     local right=P.unit(vector3(body.x.x,body.x.y,0),body.x);local forward=P.cross(up,right)
     local wrist=bone(p,S.left)
@@ -144,13 +144,19 @@ local function stage(s,alpha)
     end
     s.pad=clamp(clearance+.007,.023,.095)
     local base={x=x,y=y,z=z,p=wrist+x*.098+y*.091+z*s.pad}
-    local focus
-    if s.design.mech then focus=M.place(s,base) else placeLeaves(s,base);focus=P.point(base,vector3(s.design.focus,.024,.01)) end
-    -- Filter eye and aim together: do not turn small palm movements into camera rotations.
-    local follow=alpha==1 and 1 or (1-math.exp(-math.min(GetFrameTime(),.1)*12))
-    s.focus=s.focus and P.lerp(s.focus,focus,follow) or focus
-    s.eye=s.focus+up*(s.design.mech and s.design.mech.fit[5] or s.design.trifold and .384 or .345)-forward*.048
-    if s.rendering~=false then SetCamCoord(s.cam,s.eye.x,s.eye.y,s.eye.z);PointCamAtCoord(s.cam,s.focus.x,s.focus.y,s.focus.z) end
+    return base,right,forward
+end
+-- The support hand is a constant track throughout the baked reach atlas. Sample it
+-- after animation evaluation, never reconstruct the camera from a live fingertip.
+local function stage(s)
+    if not s.support then s.support,s.supportRight,s.forward=supportFrame(s) end
+    local base=s.support
+    if s.design.mech then M.place(s,base) else placeLeaves(s,base) end
+    if not s.eye then
+        s.focus=s.design.mech and s.focusPoint or P.point(base,vector3(s.design.focus,.024,.01))
+        s.eye=s.focus+vector3(0,0,s.design.mech and s.design.mech.fit[5] or s.design.trifold and .384 or .345)-s.forward*.048
+        SetCamCoord(s.cam,s.eye.x,s.eye.y,s.eye.z);PointCamAtCoord(s.cam,s.focus.x,s.focus.y,s.focus.z)
+    end
     return base
 end
 -- Intersect the screen ray with the printed card plane, in metres relative to the socket.
@@ -259,9 +265,21 @@ local function open(s)
     for i,k in ipairs(s.design.slots) do s.cards[i]=spawn(k.model);socket(s,i) end;s.card=s.cards[1];WalletCash.setup(s,spawn);WalletFinish.open(s);if s.slot and s.snapshot.id and TriggerServerEvent then s.publicView=true;TriggerServerEvent('olu_wallet:view:start',s.slot,s.snapshot.id) end;WalletFlow.paint(s);WalletDocs.open(s)
     -- The baked reach clip drives both arms. A zero-speed full-body clipboard
     -- underneath it used to occupy the ped's primary task even after camera exit.
-    TaskPlayAnim(actor,s.hands,'reach',6.,-6.,-1,49,0.,false,false,false)
+    -- Primary task on the local double only. An upper-body secondary task lets the
+    -- idle torso move both shoulders underneath the authored, constant left grip.
+    SetPedCanPlayAmbientBaseAnims(actor,false);SetPedCanArmIk(actor,false)
+    SetPedCanHeadIk(actor,false);SetPedCanLegIk(actor,false);SetPedCanTorsoIk(actor,false)
+    TaskPlayAnim(actor,s.hands,'reach',1000.,-8.,-1,9,0.,false,false,false)
+    local deadline=GetGameTimer()+1500
+    while not playing(actor,s.hands,'reach') do
+        if active~=s or not eligible(s.ped) or GetGameTimer()>=deadline then return end
+        SetEntityLocallyInvisible(actor);Wait(0)
+    end
+    SetEntityAnimSpeed(actor,s.hands,'reach',0.);SetEntityAnimCurrentTime(actor,s.hands,'reach',.10)
+    SetEntityLocallyInvisible(actor);Wait(0) -- let GTA evaluate the pose before reading the palm
+    if active~=s or not DoesEntityExist(actor) or not eligible(s.ped) then return end
     s.cam=CreateCam('DEFAULT_SCRIPTED_CAMERA',true);assert(DoesCamExist(s.cam),'wallet camera unavailable')
-    fold(s,'open');stage(s,1);WalletCash.place(s);syncRoom(s,GetGameTimer());SetCamNearClip(s.cam,.015);SetCamFov(s.cam,43.);s.rendering=true;RenderScriptCams(true,true,S.enterCamMs,true,false)
+    fold(s,'open');stage(s);WalletCash.place(s);syncRoom(s,GetGameTimer());SetCamNearClip(s.cam,.015);SetCamFov(s.cam,43.);s.rendering=true;RenderScriptCams(true,true,S.enterCamMs,true,false)
     SetEntityLocallyInvisible(s.ped) -- frame-local; cancellation requires no visibility reset
     local tracing=GetConvarInt('olu_wallet_trace',0)==1
     local activatedAt=GetGameTimer();local mode='opening';Wait(0);local grip=0.;local originY=0.;local card=vector3(0,0,0);local returning,fromFree,returnStartedAt
@@ -287,7 +305,7 @@ local function open(s)
                 requestClose(s);pocket(s,mode);return
             end
         end
-        local dt=clamp(GetFrameTime(),0,.1);local alpha=1-math.exp(-dt*22);if mech then if not s.exit and s.inspect and not s.slot then s.want=(s.inspect-1)/33 end;M.tick(s,dt) end;local base=stage(s,alpha);local home=P.point(base,S.socket)
+        local dt=clamp(GetFrameTime(),0,.1);local alpha=1-math.exp(-dt*22);if mech then if not s.exit and s.inspect and not s.slot then s.want=(s.inspect-1)/33 end;M.tick(s,dt) end;local base=stage(s);local home=P.point(base,S.socket)
         if not s.showPlayer then SetEntityLocallyInvisible(s.ped) end
         local ped=actor
         local pinch=(bone(ped,S.thumb)+bone(ped,S.index))*.5
@@ -412,26 +430,23 @@ local function open(s)
         if mode=='opening' or mode=='closing' then target=mech and (M.relative(base,s.handle)-S.socket) or vector3(.075,-.028,.022) end
         -- Filter in metres, not flattened clip time. Interpolating the latter would
         -- sweep through unrelated hands whenever the cursor changes grid row.
-        -- Bone proportions and the current torso posture change the screen-space
-        -- projection. Learn a bounded trim only while hovering at rest. Never
-        -- chase the card with this feedback while dragging or changing grip.
-        local trim=s.trim or vector3(0,0,0)
-        local restingOnHandle=mech and mode=='opening' and not s.dragHandle and math.abs(s.t-s.want)<.003
-        if (mode=='hover' or restingOnHandle) and s.prevTarget and #(s.prevTarget-target)<.001 then
-            s.still=(s.still or 0)+dt
-            if s.still>.20 then
-                local ray=pinch-s.eye;local den=dot(ray,base.z)
-                if math.abs(den)>.02 then
-                    local surface=restingOnHandle and s.handle or home
-                    local q=s.eye+ray*(dot(surface-s.eye,base.z)/den)-home
-                    local ex,ey=target.x-dot(q,base.x),target.y-dot(q,base.y)
-                    if ex*ex+ey*ey>.004^2 then
-                        local gain=math.min(dt*2,.1);trim=vector3(clamp(trim.x+ex*gain,-.045,.045),clamp(trim.y+ey*gain,-.055,.055),0)
+        -- One fit per session, never a fingertip error integrator. Continuously
+        -- feeding the last rendered finger back into the atlas makes it hunt
+        -- between neighbouring rows even with an absolutely stationary mouse.
+        if not s.trim then
+            if mode=='hover' and not s.working and s.prevTarget and #(target-s.prevTarget)<.0005 then
+                s.still=(s.still or 0)+dt
+                if s.still>.30 then
+                    local ray=pinch-s.eye;local den=dot(ray,base.z)
+                    if math.abs(den)>.02 then
+                        local q=s.eye+ray*(dot(home-s.eye,base.z)/den)-home
+                        s.trim=vector3(clamp(target.x-dot(q,base.x),-.025,.025),clamp(target.y-dot(q,base.y),-.025,.025),0)
                     end
                 end
-            end
-        else s.still=0 end
-        s.prevTarget=target;s.trim=trim;target=target+trim
+            else s.still=0 end
+            s.prevTarget=target
+        end
+        if s.trim then target=target+s.trim end
         s.hand=s.hand or target
         local gap=target-s.hand
         if #gap>.0014 then s.hand=P.lerp(s.hand,target,1-math.exp(-dt*18)) end
@@ -441,8 +456,8 @@ local function open(s)
         local layer=math.floor(grip*4+.5)
         if s.row%2==1 then col=11-col end
         local frame=(layer*65+s.row)*14+1+col
-        if not s.lastFrame then SetEntityAnimSpeed(ped,s.hands,'reach',0.) end
-        if not s.lastFrame or math.abs(s.lastFrame-frame)>.002 then SetEntityAnimCurrentTime(ped,s.hands,'reach',frame/4549);s.lastFrame=frame end
+        SetEntityAnimSpeed(ped,s.hands,'reach',0.)
+        if not s.lastFrame or math.abs(s.lastFrame-frame)>.01 or math.abs(GetEntityAnimCurrentTime(ped,s.hands,'reach')*4549-frame)>.15 then SetEntityAnimCurrentTime(ped,s.hands,'reach',frame/4549);s.lastFrame=frame end
         local hint
         if (mode=='hover' or engaged) and not s.exit and not s.working then
             local shown=engaged and s.pick or near
