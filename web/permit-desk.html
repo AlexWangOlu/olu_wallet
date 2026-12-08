@@ -1,8 +1,94 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="permit-desk.css"><title>San Andreas · Print room</title></head><body>
-<header><div class="brand"><i>SA</i><div><small>LOS SANTOS / CIVIL PRESS</small><h1 data-i="tab"></h1></div></div><span id="message" role="status"></span><button id="exit" data-i="back"></button></header>
-<main><aside id="library"><h2 data-i="library"></h2><select id="templates"></select><button id="new" data-i="new"></button><hr><h2 data-i="layers"></h2><div id="layers"></div><div class="row"><button id="up">↑</button><button id="down">↓</button><button id="remove" data-i="remove"></button></div></aside>
-<section class="bench"><div class="ruler"><span>01 / RECTO</span><span>1000 × 625</span></div><div class="sheet"><canvas id="card" width="1000" height="625"></canvas><div id="selection" hidden><i></i></div></div><div class="tools"><select id="addType"></select><button id="add" data-i="add"></button><button id="import" data-i="import"></button><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="undo" data-i="undo"></button></div></section>
-<aside id="properties"><h2 data-i="paper"></h2><label><span data-i="title"></span><input id="title" maxlength="64"></label><label><span data-i="code"></span><input id="key" maxlength="32" spellcheck="false"></label><label><span data-i="days"></span><input id="days" min="1" max="3650" type="number"></label><label><span data-i="stock"></span><select id="stock"></select></label><button id="arrange" data-i="arrange"></button><hr><h2 data-i="properties"></h2><div id="props"></div></aside></main>
-<footer><div id="registry"><select id="holder"></select><button id="issue" data-i="issue"></button><button id="revoke" data-i="revoke"></button></div><div class="row"><button id="save" data-i="save"></button><button class="primary" id="publish" data-i="publish"></button></div></footer>
-<dialog id="confirm"><h3></h3><p></p><form method="dialog"><button value="cancel" data-i="cancel"></button><button value="yes" class="primary" data-i="confirm"></button></form></dialog>
-<script src="permit-render.js"></script><script src="permit-desk.js"></script></body></html>
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="permit-desk.css" />
+    <title>San Andreas · Print room</title>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <i>SA</i>
+        <div>
+          <small>LOS SANTOS / CIVIL PRESS</small>
+          <h1 data-i="tab"></h1>
+        </div>
+      </div>
+      <span id="message" role="status"></span
+      ><button id="exit" data-i="back"></button>
+    </header>
+    <main>
+      <aside id="library">
+        <h2 data-i="library"></h2>
+        <select id="templates"></select
+        ><button id="new" data-i="new"></button>
+        <hr />
+        <h2 data-i="layers"></h2>
+        <div id="layers"></div>
+        <div class="row">
+          <button id="up">↑</button><button id="down">↓</button
+          ><button id="remove" data-i="remove"></button>
+        </div>
+      </aside>
+      <section class="bench">
+        <div class="ruler"><span>01 / RECTO</span><span>1000 × 625</span></div>
+        <div class="sheet">
+          <canvas id="card" width="1000" height="625"></canvas>
+          <div id="selection" hidden><i></i></div>
+        </div>
+        <div class="tools">
+          <select id="addType"></select
+          ><button id="add" data-i="add"></button
+          ><button id="import" data-i="import"></button
+          ><input
+            id="file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+          /><button id="undo" data-i="undo"></button>
+        </div>
+      </section>
+      <aside id="properties">
+        <h2 data-i="paper"></h2>
+        <label
+          ><span data-i="title"></span
+          ><input id="title" maxlength="64" /></label
+        ><label
+          ><span data-i="code"></span
+          ><input id="key" maxlength="32" spellcheck="false" /></label
+        ><label
+          ><span data-i="days"></span
+          ><input id="days" min="1" max="3650" type="number" /></label
+        ><label
+          ><span data-i="stock"></span
+          ><select id="stock"></select></label
+        ><button id="arrange" data-i="arrange"></button>
+        <hr />
+        <h2 data-i="properties"></h2>
+        <div id="props"></div>
+      </aside>
+    </main>
+    <footer>
+      <div id="registry">
+        <select id="holder"></select
+        ><button id="issue" data-i="issue"></button
+        ><button id="revoke" data-i="revoke"></button>
+      </div>
+      <div class="row">
+        <button id="save" data-i="save"></button
+        ><button class="primary" id="publish" data-i="publish"></button>
+      </div>
+    </footer>
+    <dialog id="confirm">
+      <h3></h3>
+      <p></p>
+      <form method="dialog">
+        <button value="cancel" data-i="cancel"></button
+        ><button value="yes" class="primary" data-i="confirm"></button>
+      </form>
+    </dialog>
+    <script src="permit-render.js"></script>
+    <script src="permit-desk.js"></script>
+  </body>
+</html>
