@@ -231,15 +231,20 @@ for _,kind in ipairs({'fern','loom'}) do
     assert(writes==0,kind..' submitted a stationary pose');print(('stable %s / 120 frames: %d pose writes'):format(kind,writes));commands.walletreset();step();cleared()
 end
 
--- Inject alternate noisy bone samples and animation-clock drift after opening.
--- Input is fixed: neither the submitted camera nor the pointer pose may chase them.
-for _,kind in ipairs({'saddle','loom'}) do
-    commands.walletpreview(0,{kind});run(110);if kind=='loom' then for i=1,4 do step(15);run(4) end end;run(160)
-    local eye,aim,phase=pos,focus,blend;local raw=GetPedBoneCoords;local reads,sgn=0,1
-    GetPedBoneCoords=function(p,id,...)local q=raw(p,id,...);if p==actorId then
-        if id==WalletSettings.left then reads=reads+1 end;return q+X*(.009*sgn)
-    end;return q end
-    for i=1,120 do sgn=-sgn;blend=phase+.0003;step();assert(pos==eye and focus==aim and math.abs(blend-phase)<.00001) end
-    assert(reads==0);GetPedBoneCoords=raw;commands.walletreset();step();cleared()
+-- Rigid motion of the wrist must propagate to the actual streamed cover, not
+-- the camera. Check all folds AND all five mechanisms; never use camera updates
+-- as a proxy for a correctly held wallet.
+for _,kind in ipairs({'saddle','nocturne','fern','relay','facet','letter','lune','loom'}) do
+    commands.walletpreview(0,{kind});run(120);local d=WalletCollection[kind]
+    if d.mech then for i=1,4 do step(15);run(4) end end;run(140)
+    local cover=named[d.models[d.mech and d.mech.primary or 'base']];local start=assert(matrices[cover]);local eye,aim,phase=pos,focus,blend
+    local raw=GetPedBoneCoords;local shift,ang=zero,0
+    local function rot(v)local c,s=math.cos(ang),math.sin(ang);return vector3(c*v.x-s*v.y,s*v.x+c*v.y,v.z) end
+    GetPedBoneCoords=function(p,id,...)local q=raw(p,id,...);if p==actorId and id==WalletSettings.left then return rot(q)+shift end;return q end
+    for i=1,120 do ang=.48*math.sin(i*.15);shift=X*(.03*math.sin(i*.17))+Z*(.016*math.cos(i*.1));blend=phase+.0003;step()
+        local frame=matrices[cover];assert(#(frame.p-rot(start.p)-shift)<.00015 and #(frame.x-rot(start.x))<.001,kind..': cover slipped off wrist')
+        assert(pos==eye and focus==aim and math.abs(blend-phase)<.00001,kind..': idle camera or reach followed the wrist')
+    end
+    GetPedBoneCoords=raw;commands.walletreset();step();cleared()
 end
-print('PASS: fixed view and held reach phase under alternating 9 mm bone noise and animation drift')
+print('PASS: 8 moving wrists, 120 translated and rotated frames each; wallet follows, camera and resting reach stay put')

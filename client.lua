@@ -120,37 +120,34 @@ local function placeLeaves(s,b)
         P.place(s.pages[h.page],{x=x,y=b.y,z=z,p=p+x*h.tail})
     end
 end
--- Left palm drives position, not roll: turning the wrist must not invert the camera or hide the printed face.
+-- Position AND orientation come from the support wrist on this rendered frame.
+-- Only the leather-to-palm distance and the facing of the frozen double are invariant.
 local function supportFrame(s)
-    local p=s.actor;local body=P.frame(p);local up=vector3(0,0,1)
-    local right=P.unit(vector3(body.x.x,body.x.y,0),body.x);local forward=P.cross(up,right)
+    local p=s.actor;local up=vector3(0,0,1)
+    if not s.supportRight then
+        local body=P.frame(p);s.supportRight=P.unit(vector3(body.x.x,body.x.y,0),body.x)
+        s.forward=P.cross(up,s.supportRight)
+    end
     local wrist=bone(p,S.left)
     local longitudinal=GetPedBoneCoords(p,S.left,.1,0.,0.)-wrist
     local lateral=GetPedBoneCoords(p,S.left,0.,.1,0.)-wrist
-    local x=P.unit(longitudinal*.73-lateral*.68,right)
-    local z=P.unit(P.cross(longitudinal,lateral),P.unit(up*.8-forward*.6,up));local y=P.cross(z,x)
-    -- The game can blend a clothing/grip pose on top of a baked finger track.
-    -- Seat the back cover on the outermost pad, not inside the distal phalanges.
-    local clearance=.023
-    for _,id in ipairs({0x104a,0x105a,0x102a,0x103a}) do
-        local tip=GetPedBoneCoords(p,id,.019,0.,0.)-wrist
-        clearance=math.max(clearance,tip.x*z.x+tip.y*z.y+tip.z*z.z+.008)
+    local x=P.unit(longitudinal*.73-lateral*.68,s.supportRight)
+    local z=P.unit(P.cross(longitudinal,lateral),P.unit(up*.8-s.forward*.6,up));local y=P.cross(z,x)
+    if not s.pad then
+        local clearance=.023
+        for _,id in ipairs({0x104a,0x105a,0x102a,0x103a}) do
+            clearance=math.max(clearance,dot(GetPedBoneCoords(p,id,.019,0.,0.)-wrist,z)+.008)
+        end
+        if s.design.trifold or s.kind=='lune' then
+            clearance=math.max(clearance,dot(GetPedBoneCoords(p,0x0ffa,.017,0.,0.)-wrist,z)+.009)
+        end
+        s.pad=clamp(clearance+.007,.023,.095)
     end
-    -- The trifold extends to the left of the grip. Unlike a bifold its outer
-    -- wing must clear the thumb as well as the four supporting fingertips.
-    if s.design.trifold or s.kind=='lune' then
-        local thumb=GetPedBoneCoords(p,0x0ffa,.017,0.,0.)-wrist
-        clearance=math.max(clearance,dot(thumb,z)+.009)
-    end
-    s.pad=clamp(clearance+.007,.023,.095)
     local base={x=x,y=y,z=z,p=wrist+x*.098+y*.091+z*s.pad}
-    return base,right,forward
+    return base
 end
--- The support hand is a constant track throughout the baked reach atlas. Sample it
--- after animation evaluation, never reconstruct the camera from a live fingertip.
 local function stage(s)
-    if not s.support then s.support,s.supportRight,s.forward=supportFrame(s) end
-    local base=s.support
+    local base=supportFrame(s)
     if s.design.mech then M.place(s,base) else placeLeaves(s,base) end
     if not s.eye then
         s.focus=s.design.mech and s.focusPoint or P.point(base,vector3(s.design.focus,.024,.01))
@@ -395,7 +392,7 @@ local function open(s)
             if mode=='free' then
                 local rel=pinch-P.point(base,S.socket+s.gripPoint)
                 local atFingers=vector3(dot(rel,base.x),dot(rel,base.y),dot(rel,base.z))
-                s.shownCard=P.lerp(s.shownCard or card,atFingers,1-math.exp(-dt*28))
+                s.shownCard=atFingers -- no trailing spring between a free card and the pinch
             else s.shownCard=card end
             if mech then
                 local q=s.baseSlots[s.pick];P.place(s.card,{x=q.x,y=q.y,z=q.z,p=q.p+base.x*s.shownCard.x+base.y*s.shownCard.y+base.z*s.shownCard.z})
@@ -430,6 +427,13 @@ local function open(s)
         if mode=='opening' or mode=='closing' then target=mech and (M.relative(base,s.handle)-S.socket) or vector3(.075,-.028,.022) end
         -- Filter in metres, not flattened clip time. Interpolating the latter would
         -- sweep through unrelated hands whenever the cursor changes grid row.
+        -- If the wrist moves beneath a stationary mouse, keep the authored hand
+        -- pose instead of feeding that screen-space reprojection back to the arm.
+        -- Continue hit-testing every frame; clicks, wheel selection and drag use fresh sockets.
+        if mode=='hover' and not s.working and not s.exit then
+            if s.hoverPose and s.hoverX==s.mx and s.hoverY==s.my and wheel==0 then target=s.hoverPose
+            else s.hoverX,s.hoverY,s.hoverPose=s.mx,s.my,target end
+        else s.hoverPose=nil end
         -- One fit per session, never a fingertip error integrator. Continuously
         -- feeding the last rendered finger back into the atlas makes it hunt
         -- between neighbouring rows even with an absolutely stationary mouse.
