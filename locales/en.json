@@ -52,7 +52,7 @@
   "drag_the_clasp_or_scroll_up_right_click_backspace_to_stow": " · Drag the clasp or scroll up  ·  Right-click or Backspace to stow",
   "scroll_to_select": " Scroll to select",
   "cover_left_click_to_open_right_click_backspace_to_stow": "Cover · Left-click to open  ·  Right-click or Backspace to stow",
-  "put_away_the_item_in_your_hand_stand_still_on_foot_to_use_th": "Put away the item in your hand, stand still on foot to use the wallet.",
+  "wallet_pose_unavailable": "Finish getting in or out first. On foot, put away your weapon; in a vehicle, stop aiming.",
   "wallet_style_saddle_nocturne_fern_relay_letter_facet_lune_lo": "Wallet style: saddle / nocturne / fern / relay / letter / facet / lune / loom",
   "wallet_request_timed_out_try_again_shortly": "Wallet request timed out, try again shortly.",
   "wallet_unavailable": "Wallet unavailable.",

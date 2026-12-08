@@ -3,7 +3,29 @@ local active
 local function trace(text) if GetConvarInt('olu_wallet_trace',0)==1 then print('[wallet-view] '..text) end end
 local function note(text) trace(text);lib.notify({title=WalletL('wallet'),description=text,type='inform'}) end
 
-local function eligible(p) return DoesEntityExist(p) and not IsEntityDead(p) and not IsPedInAnyVehicle(p,false) and not IsPedRagdoll(p) and not IsPedFalling(p) and not IsPedSwimming(p) and not IsPedCuffed(p) and GetSelectedPedWeapon(p)==joaat('WEAPON_UNARMED') and not IsPauseMenuActive() end
+-- Capture the seat once. Loading, inspection and stowing all belong to that seat;
+-- never let a stale session follow a player into a different car or onto the street.
+local function seating(p)
+    if not IsPedInAnyVehicle(p,true) then return nil,nil end
+    if IsPedSittingInAnyVehicle(p) then
+        local v=GetVehiclePedIsIn(p,false)
+        if v~=0 and DoesEntityExist(v) then
+            for seat=-1,GetVehicleMaxNumberOfPassengers(v)-1 do
+                if not IsVehicleSeatFree(v,seat,false) and GetPedInVehicleSeat(v,seat)==p then return v,seat end
+            end
+        end
+    end
+    return false,nil -- entering/exiting, not an established seat
+end
+local function eligible(p,v,seat)
+    if not DoesEntityExist(p) or IsEntityDead(p) or IsPedRagdoll(p) or IsPedFalling(p)
+        or IsPedSwimming(p) or IsPedCuffed(p) or IsPauseMenuActive() then return false end
+    if v then
+        return DoesEntityExist(v) and GetVehiclePedIsIn(p,false)==v and IsPedSittingInAnyVehicle(p)
+            and GetPedInVehicleSeat(v,seat)==p and not IsPedDoingDriveby(p)
+    end
+    return not IsPedInAnyVehicle(p,true) and GetSelectedPedWeapon(p)==joaat('WEAPON_UNARMED')
+end
 -- Only the custom secondary task belongs exclusively to this resource. Never freeze
 -- the locomotion task or clear a different resource's tasks to get out of a view.
 local function playing(ped,dict,clip)
@@ -14,7 +36,7 @@ local function releaseHands(ped,legacy)
     if not DoesEntityExist(ped) or not playing(ped,S.hands,'reach') then return end
     -- This unique pair identifies the previous build, even across a resource restart.
     -- A clipboard on its own belongs to other scripts and must not be touched.
-    if legacy and playing(ped,S.pose,S.clip) then
+    if legacy and not IsPedInAnyVehicle(ped,true) and playing(ped,S.pose,S.clip) then
         SetEntityAnimSpeed(ped,S.pose,S.clip,1.);StopAnimTask(ped,S.pose,S.clip,-8.)
         ClearPedTasks(ped)
     end
@@ -26,7 +48,7 @@ local function moving()
 end
 local function clean(s)
     if active~=s then return end
-    trace(('exit %s mode=%s cam=%s rendering=%s move=%s focus=%s bag=%s eligible=%s'):format(s.kind,s.mode or 'loading',s.cam or '-',GetRenderingCam(),moving(),IsNuiFocused(),tostring(LocalPlayer.state.invOpen),eligible(s.ped)))
+    trace(('exit %s mode=%s cam=%s rendering=%s move=%s focus=%s bag=%s eligible=%s'):format(s.kind,s.mode or 'loading',s.cam or '-',GetRenderingCam(),moving(),IsNuiFocused(),tostring(LocalPlayer.state.invOpen),eligible(s.ped,s.vehicle,s.seat)))
     if s.publicView then TriggerServerEvent('olu_wallet:view:end',s.snapshot.id) end;active=nil;s.closed=true;pcall(WalletFinish.close)
     -- Give gameplay its camera back before touching the UI, DUI or entities.
     if s.cam then
@@ -57,7 +79,7 @@ local function load(s)
     local deadline=GetGameTimer()+6500
     local function modelsLoaded() for _,h in ipairs(s.models) do if not HasModelLoaded(h) then return false end end;return true end
     while not (modelsLoaded() and HasAnimDictLoaded(s.hands) and HasAnimDictLoaded(S.pocket.dict)) do
-        if active~=s or s.ped~=PlayerPedId() or not eligible(s.ped) then return false end
+        if active~=s or s.ped~=PlayerPedId() or not eligible(s.ped,s.vehicle,s.seat) then return false end
         if GetGameTimer()>deadline then error('model or anim dictionary timed out') end;Wait(0)
     end;return active==s
 end
@@ -124,7 +146,7 @@ local function pocket(s,mode)
     end
     play(cfg.hold,S.closeMs+220)
     local putAt
-    while active==s and ped==PlayerPedId() and eligible(ped) and not LocalPlayer.state.invOpen and not IsNuiFocused() do
+    while active==s and ped==PlayerPedId() and eligible(ped,s.vehicle,s.seat) and not LocalPlayer.state.invOpen and not IsNuiFocused() do
         local current=GetRenderingCam();if current~=s.cam and DoesCamExist(current) then return end
         local now=GetGameTimer();local age=now-start
         if age>=S.closeMs and not putAt then
@@ -146,10 +168,11 @@ local function pocket(s,mode)
         DisablePlayerFiring(PlayerId(),true);Wait(0)
     end
 end
+local vehicleViewControls={68,69,70,80,81,82,85,91,92,99,100,114,331}
 local function open(s)
     s.cashHash=joaat('prop_anim_cash_note');if not IsModelInCdimage(s.cashHash) then s.cashHash=joaat('prop_cash_note_01') end
     s.models[#s.models+1]=s.cashHash
-    if not load(s) or not eligible(s.ped) then return end
+    if not load(s) or not eligible(s.ped,s.vehicle,s.seat) then return end
     if not IsGameplayCamRendering() then note(WalletL('leave_the_current_camera_then_open_your_wallet'));return end
     -- Seek the frozen grip clip on a disposable, non-networked double, never on the player.
     -- Do not create a collidable clone or a stack of props inside the live player's capsule.
@@ -180,18 +203,32 @@ local function open(s)
     TaskPlayAnim(actor,s.hands,'reach',1000.,-8.,-1,9,0.,false,false,false)
     local deadline=GetGameTimer()+1500
     while not playing(actor,s.hands,'reach') do
-        if active~=s or not eligible(s.ped) or GetGameTimer()>=deadline then return end
+        if active~=s or not eligible(s.ped,s.vehicle,s.seat) or GetGameTimer()>=deadline then return end
         SetEntityLocallyInvisible(actor);Wait(0)
     end
     SetEntityAnimSpeed(actor,s.hands,'reach',0.);SetEntityAnimCurrentTime(actor,s.hands,'reach',.10)
     SetEntityLocallyInvisible(actor);Wait(0) -- let GTA evaluate the pose before reading the palm
-    if active~=s or not DoesEntityExist(actor) or not eligible(s.ped) then return end
+    if active~=s or not DoesEntityExist(actor) or not eligible(s.ped,s.vehicle,s.seat) then return end
+    if s.vehicle then
+        -- The player keeps the actual seat task. Mount only the collisionless local
+        -- double, lining its animated head up with the occupant instead of the chassis.
+        local v=s.vehicle;local h=bone(s.ped,S.head);local a=bone(actor,S.head)
+        local seatHead=GetOffsetFromEntityGivenWorldCoords(v,h.x,h.y,h.z)
+        local head=GetOffsetFromEntityGivenWorldCoords(actor,a.x,a.y,a.z)
+        local yaw=GetEntityHeading(s.ped)-GetEntityHeading(v)
+        local c,sn=math.cos(math.rad(yaw)),math.sin(math.rad(yaw))
+        FreezeEntityPosition(actor,false)
+        AttachEntityToEntity(actor,v,0,seatHead.x-head.x*c+head.y*sn,seatHead.y-head.x*sn-head.y*c,
+            seatHead.z-head.z,0.,0.,yaw,false,false,false,true,2,true)
+        SetEntityLocallyInvisible(actor);Wait(0)
+        if active~=s or not DoesEntityExist(actor) or not eligible(s.ped,v,s.seat) then return end
+    end
     s.cam=CreateCam('DEFAULT_SCRIPTED_CAMERA',true);assert(DoesCamExist(s.cam),'wallet camera unavailable')
     fold(s,'open');stage(s);WalletCash.place(s);syncRoom(s,GetGameTimer());SetCamNearClip(s.cam,.015);SetCamFov(s.cam,43.);s.rendering=true;RenderScriptCams(true,true,S.enterCamMs,true,false)
     SetEntityLocallyInvisible(s.ped) -- frame-local; cancellation requires no visibility reset
     local tracing=GetConvarInt('olu_wallet_trace',0)==1
     local activatedAt=GetGameTimer();local mode='opening';Wait(0);local grip=0.;local originY=0.;local card=vector3(0,0,0);local returning,fromFree,returnStartedAt
-    while active==s and DoesEntityExist(actor) and s.ped==PlayerPedId() and eligible(s.ped) and DoesEntityExist(s.body) and DoesEntityExist(s.card) do
+    while active==s and DoesEntityExist(actor) and s.ped==PlayerPedId() and eligible(s.ped,s.vehicle,s.seat) and DoesEntityExist(s.body) and DoesEntityExist(s.card) do
         -- GET_RENDERING_CAM can be -1 before the render pass publishes a handle.
         -- A valid foreign handle means preemption; an unavailable one does not.
         syncRoom(s,GetGameTimer())
@@ -206,6 +243,10 @@ local function open(s)
             local fresh=s.nextSnapshot;s.nextSnapshot=nil
             local changed=not lib.table.matches(s.snapshot.docs,fresh.docs)
             s.snapshot=fresh;WalletFlow.paint(s);if changed then WalletDocs.open(s) end
+        end
+        if s.vehicle then
+            -- Consume aim/fire, cinematic camera and wheel bindings, not steering or brakes.
+            for _,key in ipairs(vehicleViewControls) do DisableControlAction(0,key,true) end
         end
         if not s.exit and not s.dialog then
             for _,key in ipairs({238,25,177}) do DisableControlAction(0,key,true) end
@@ -415,10 +456,10 @@ local function open(s)
 end
 local function studioBusy() return (WalletStudioPanel and WalletStudioPanel.busy()) or (WalletBoutique and WalletBoutique.busy and WalletBoutique.busy()) end
 local function start(kind,inspect,slot,expected,fitSnapshot)
-    if active or studioBusy() or WalletAtelier.editing() then return end;local ped=PlayerPedId();if not eligible(ped) then note(WalletL('put_away_the_item_in_your_hand_stand_still_on_foot_to_use_th'));return end
+    if active or studioBusy() or WalletAtelier.editing() then return end;local ped=PlayerPedId();local vehicle,seat=seating(ped);if vehicle==false or not eligible(ped,vehicle,seat) then note(WalletL('wallet_pose_unavailable'));return end
     kind=(M and M.aliases[kind]) or kind or 'saddle';local design=WalletCollection[kind]
     if not design then note(WalletL('wallet_style_saddle_nocturne_fern_relay_letter_facet_lune_lo'));return end
-    local s={slot=slot,ped=ped,hands=design.hands or S.hands,models={},props={},design=design,kind=kind,inspect=inspect};for _,name in pairs(design.models) do s.models[#s.models+1]=joaat(name) end;active=s
+    local s={slot=slot,ped=ped,vehicle=vehicle,seat=seat,hands=design.hands or S.hands,models={},props={},design=design,kind=kind,inspect=inspect};for _,name in pairs(design.models) do s.models[#s.models+1]=joaat(name) end;active=s
     if slot then SetTimeout(12000,function()
         if active==s and not s.snapshot then clean(s);note(WalletL('wallet_request_timed_out_try_again_shortly')) end
     end) end
@@ -427,10 +468,10 @@ local function start(kind,inspect,slot,expected,fitSnapshot)
         if not s.snapshot or (expected and expected~=s.snapshot.id) then note(WalletL('wallet_unavailable'));return end
         open(s)
     end,debug.traceback);clean(s)
-    if ok and s.foldComplete and s.cashAct and eligible(s.ped) then
+    if ok and s.foldComplete and s.cashAct and eligible(s.ped,s.vehicle,s.seat) then
         if s.cashAct=='drop' then WalletFlow.throwCash(s) else WalletFlow.cashGesture(s.cashAct,s.ped) end
     end
-    if ok and s.slot and s.foldComplete and s.action=='inspect' and eligible(s.ped) then WalletFlow.act(s,'inspect',s.actionKind) end
+    if ok and s.slot and s.foldComplete and s.action=='inspect' and eligible(s.ped,s.vehicle,s.seat) then WalletFlow.act(s,'inspect',s.actionKind) end
     if not ok then print('[olu_wallet] '..err);note(WalletL('could_not_display_wallet_check_f8_for_diagnostics')) end end)
 end
 AddEventHandler('olu_wallet:atelier:cover',function(kind,slot,id)start(kind,1,slot,id)end)

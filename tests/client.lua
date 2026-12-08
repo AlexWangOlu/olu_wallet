@@ -251,3 +251,48 @@ for _,kind in ipairs({'saddle','nocturne','fern','relay','facet','letter','lune'
     GetPedBoneCoords=raw;commands.walletreset();step();cleared()
 end
 print('PASS: 8 moving wrists, 120 translated and rotated frames each; wallet follows, camera and resting reach stay put')
+
+-- Seated sessions own a non-networked double, never the real ped or vehicle task.
+do
+    local car,seat,sitting,driveby=700,-1,true,false
+    local vehicleAt,heading=zero,0
+    local exists,matrix,bones=DoesEntityExist,GetEntityMatrix,GetPedBoneCoords
+    local freeze,attach=FreezeEntityPosition,AttachEntityToEntity
+    local function turn(q,a)local c,s=math.cos(a),math.sin(a);return vector3(c*q.x-s*q.y,s*q.x+c*q.y,q.z)end
+    function DoesEntityExist(e)return e==700 or exists(e)end
+    function IsPedInAnyVehicle(p,entering)return car~=0 end
+    function IsPedSittingInAnyVehicle(p)return sitting end
+    function GetVehiclePedIsIn(p,last)assert(p==1 and last==false);return car end
+    function GetVehicleMaxNumberOfPassengers(v)assert(v==700);return 3 end
+    function IsVehicleSeatFree(v,i)return i~=seat end
+    function GetPedInVehicleSeat(v,i)assert(v==700);return i==seat and 1 or 0 end
+    function IsPedDoingDriveby(p)return driveby end
+    function FreezeEntityPosition(p,on)assert(p==actorId);if on then freeze(p,on) end end
+    function AttachEntityToEntity(e,parent,...)if e==actorId then assert(parent==car and car==700)end;attach(e,parent,...)end
+    function GetEntityMatrix(e)
+        if e==car or (e==actorId and attached[e]==car) then return turn(Y,heading),turn(X,heading),Z,vehicleAt end
+        return matrix(e)
+    end
+    function GetOffsetFromEntityGivenWorldCoords(e,x,y,z)
+        local f,r,u,o=GetEntityMatrix(e);local q=vector3(x,y,z)-o;return vector3(dot(q,r),dot(q,f),dot(q,u))
+    end
+    function GetPedBoneCoords(p,id,...)
+        local q=bones(p,id,...)
+        if p==actorId and attached[p]==car and id==WalletSettings.left then return turn(q,heading)+vehicleAt end
+        return q
+    end
+    for _,i in ipairs({-1,0,2}) do
+        seat=i;vehicleAt=zero;heading=0;api.useWallet({slot=12});run(108);assert(camLive and attached[actorId]==700)
+        local eye,aim,cover=pos,focus,B.p
+        heading=1.2;vehicleAt=vector3(28,-42,1.5);step()
+        assert(#(pos-turn(eye,heading)-vehicleAt)<.001 and #(focus-turn(aim,heading)-vehicleAt)<.001)
+        assert(#(B.p-turn(cover,heading)-vehicleAt)<.001)
+        step(i==-1 and 25 or 177);run(145);cleared()
+    end
+    commands.walletpreview();run(4);assert(camLive);seat=0;step();cleared()
+    commands.walletpreview();run(4);assert(camLive);car=0;sitting=false;step();cleared()
+    car=700;commands.walletpreview();assert(not api.isViewingWallet(),'opened halfway into a seat')
+    sitting=true;commands.walletpreview();step();car=0;step();cleared() -- left during pose loading
+    car=700;driveby=true;commands.walletpreview();assert(not api.isViewingWallet(),'opened during drive-by aim')
+    print('PASS: driver and two passenger seats, moving/turning cabin, both close keys, seat change, exit and loading cancellation')
+end

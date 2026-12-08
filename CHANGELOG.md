@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0-rc.4 · 2026-12-09
+
+- Drivers and passengers can open a wallet once seated. The hands, wallet and inspection camera now follow the vehicle through movement and turns.
+- Right-click or Backspace stows the wallet. Changing seats or leaving the vehicle releases the inspection camera, including if the wallet is still loading.
+- No new items, configuration keys or data migration are required when upgrading from RC3.
+
+**中文**：驾驶位、副驾和后排坐稳后均可打开钱包。车辆移动或转弯时，双手、钱包和检视镜头随车移动。右键或退格收起；换座、离车或加载期间下车都会结束检视。从 RC3 升级不需要改物品、配置或迁移数据。
+
 ## 1.2.0-rc.3 · 2026-12-09
 
 ### Field reader

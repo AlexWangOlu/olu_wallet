@@ -52,7 +52,7 @@
   "drag_the_clasp_or_scroll_up_right_click_backspace_to_stow": " · 拖动扣件或滚轮向上　右键 / 退格收起",
   "scroll_to_select": "　滚轮选位",
   "cover_left_click_to_open_right_click_backspace_to_stow": "封面 · 左键翻开　右键 / 退格收起",
-  "put_away_the_item_in_your_hand_stand_still_on_foot_to_use_th": "请收起手中物品，在站稳后徒步使用钱包。",
+  "wallet_pose_unavailable": "请先站稳或坐好。步行时请收起武器，车内请先停止瞄准。",
   "wallet_style_saddle_nocturne_fern_relay_letter_facet_lune_lo": "钱包款式：saddle / nocturne / fern / relay / letter / facet / lune / loom",
   "wallet_request_timed_out_try_again_shortly": "读取钱包超时，请稍后重试。",
   "wallet_unavailable": "当前无法打开这个钱包。",

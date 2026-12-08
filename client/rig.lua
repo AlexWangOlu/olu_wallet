@@ -67,6 +67,15 @@ local function stage(s)
     if not s.eye then
         s.focus=s.design.mech and s.focusPoint or P.point(base,vector3(s.design.focus,.024,.01))
         s.eye=s.focus+vector3(0,0,s.design.mech and s.design.mech.fit[5] or s.design.trifold and .384 or .345)-s.forward*.048
+        if s.vehicle then
+            -- Store framing on the double, not the animated wrist or the road.
+            s.cabinEye=GetOffsetFromEntityGivenWorldCoords(s.actor,s.eye.x,s.eye.y,s.eye.z)
+            s.cabinFocus=GetOffsetFromEntityGivenWorldCoords(s.actor,s.focus.x,s.focus.y,s.focus.z)
+        end
+        SetCamCoord(s.cam,s.eye.x,s.eye.y,s.eye.z);PointCamAtCoord(s.cam,s.focus.x,s.focus.y,s.focus.z)
+    elseif s.vehicle and s.rendering then
+        local cabin=P.frame(s.actor)
+        s.eye=P.point(cabin,s.cabinEye);s.focus=P.point(cabin,s.cabinFocus)
         SetCamCoord(s.cam,s.eye.x,s.eye.y,s.eye.z);PointCamAtCoord(s.cam,s.focus.x,s.focus.y,s.focus.z)
     end
     return base
