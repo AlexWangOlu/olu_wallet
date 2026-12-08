@@ -13,7 +13,7 @@ local function talk()
     for _=1,8 do if not IsNuiFocused() then break end;Wait(25) end
     if desk or not clerk or IsNuiFocused() or not IsGameplayCamRendering() or exports.olu_wallet:isViewingWallet() then return end
     local s={actor=clerk,ped=PlayerPedId(),ends=GetGameTimer()+115000};desk=s
-    local ran,err=xpcall(function()local key=lib.callback.await('olu_wallet:boutique:enter',false);if desk~=s then return end;if not key or IsNuiFocused() then return close(s) end;s.key=key;WalletStudioCamera.dialogue(s);s.focus=true;SetNuiFocus(true,true);SendNUIMessage({boutique='enter',title=site.name,order=B.order,prices=B.prices,styles=WalletAtelier.styles,owned=owned()}) end,debug.traceback)
+    local ran,err=xpcall(function()local key=lib.callback.await('olu_wallet:boutique:enter',false);if desk~=s then return end;if not key or IsNuiFocused() then return close(s) end;s.key=key;WalletStudioCamera.dialogue(s);s.focus=true;SetNuiFocus(true,true);SendNUIMessage({boutique='enter',lang=GetConvar('olu_wallet:locale','en'),title=site.name,order=B.order,prices=B.prices,styles=WalletAtelier.styles,owned=owned()}) end,debug.traceback)
     if not ran then close(s);print('[wallet boutique] '..err) end
 end
 local function sync(row)
@@ -43,4 +43,4 @@ RegisterNUICallback('boutiqueDIY',function(b,cb)
 end)
 RegisterNUICallback('boutiqueBuy',function(b,cb)local s=desk;if not s or s.busy or not B.prices[b.kind] then return cb(false) end;s.busy=true;local ran,ok,msg=pcall(lib.callback.await,'olu_wallet:boutique:buy',false,s.key,b.kind);if desk==s then close(s) end;cb(ran and ok==true);lib.notify({description=ran and msg or WalletL('transaction_not_confirmed_check_your_inventory'),type=ran and ok and 'success' or 'error'})end)
 CreateThread(function()while true do Wait(300);local s=desk;if s and (not DoesEntityExist(s.actor) or IsEntityDead(s.ped) or s.ped~=PlayerPedId() or IsPauseMenuActive() or GetGameTimer()>s.ends or #(GetEntityCoords(s.ped)-point.coords)>3.4) then close(s) end end end)
-AddEventHandler('QBCore:Client:OnPlayerUnload',function()close(desk)end);AddEventHandler('onResourceStop',function(r)if r==GetCurrentResourceName() then sync(nil) end end)
+AddEventHandler('QBCore:Client:OnPlayerUnload',function()close(desk)end);RegisterNetEvent('esx:onPlayerLogout',function()close(desk)end);AddEventHandler('onResourceStop',function(r)if r==GetCurrentResourceName() then sync(nil) end end)

@@ -47,13 +47,13 @@ function F.act(s,op,kind)
     local ok,why=lib.callback.await('olu_wallet:act',false,v.token,op,key,amount,target)
     if s.closed and op~='inspect' then return end
     if not ok then notify(why or WalletL('action_incomplete'));return end
-    if op~='inspect' then notify(({pack=WalletL('document_stored'),withdraw=WalletL('document_returned_to_inventory'),give=WalletL('cash_delivered'),drop=WalletL('cash_dropped_ready_for_pickup')})[op],true) end
+    if op~='inspect' then notify(why or ({pack=WalletL('document_stored'),withdraw=WalletL('document_returned_to_inventory'),give=WalletL('cash_delivered'),drop=WalletL('cash_dropped_ready_for_pickup')})[op],true) end
     return true
 end
 -- Cosmetics only: cancelling the animation never changes the committed transaction.
 function F.cashGesture(op,ped)
     local dict,clip='mp_common','givetake1_a'
-    if op=='drop' then dict,clip='pickup_object','putdown_low' end
+    if op=='drop' then dict,clip='anim@arena@celeb@flat@solo@props@','make_it_rain_b_player_b' end
     if not pcall(lib.requestAnimDict,dict,2000) or IsEntityDead(ped) then return end
-    TaskPlayAnim(ped,dict,clip,3.,-3.,950,48,0.,false,false,false);RemoveAnimDict(dict)
+    TaskPlayAnim(ped,dict,clip,3.,-3.,op=='drop' and 2500 or 950,48,0.,false,false,false);RemoveAnimDict(dict)
 end

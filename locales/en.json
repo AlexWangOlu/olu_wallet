@@ -1,4 +1,5 @@
 {
+  "cash_partial": "Scattered $%d; $%d returned to your inventory.",
   "state": "State ID",
   "driver": "Driver license",
   "social": "Social Security card",

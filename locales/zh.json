@@ -1,4 +1,5 @@
 {
+  "cash_partial": "已撒出 $%d，其余 $%d 已退回。",
   "state": "州身份证",
   "driver": "驾驶证",
   "social": "社保卡",

@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS olu_inventory_players (
+ owner VARCHAR(100) NOT NULL PRIMARY KEY,
+ inventory LONGTEXT NULL
+);
+CREATE TABLE IF NOT EXISTS olu_inventory_vehicles (
+ plate VARCHAR(16) NOT NULL PRIMARY KEY,
+ trunk LONGTEXT NULL,
+ glovebox LONGTEXT NULL
+);

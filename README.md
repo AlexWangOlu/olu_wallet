@@ -1,6 +1,6 @@
 # OLU Wallet · The Marlow Collection
 
-An in-hand wallet system for FiveM, built for Qbox. Unfold a bifold, pull a drawer or fan cards around a brass pin. The mechanism changes with the wallet; the documents inside belong to the character.
+An in-hand wallet system for FiveM, for Qbox, QBCore, ESX and framework-free servers running ox_inventory. Unfold a bifold, pull a drawer or fan cards around a brass pin. The mechanism changes with the wallet; the documents inside belong to the character.
 
 **[Explore the 3D showroom ↗](https://alexwangolu.github.io/olu_wallet/docs/showroom.html)** &nbsp; · &nbsp; **[Download the resource](https://github.com/AlexWangOlu/olu_wallet/releases/latest)** &nbsp; · &nbsp; [Installation guide](docs/setup.md)
 
@@ -26,7 +26,7 @@ At the boutique, choose the outer leather and lining separately. Position a stic
 |:--|:--|
 | Drag a document to the top edge | Inspect the document. |
 | Drag a document to the bottom edge | Return it to the player’s inventory. |
-| Drag cash to the lower left or lower right | Drop the cash, or choose a nearby recipient. |
+| Drag cash to the lower left or lower right | Scatter up to five collectible piles in front of you, or choose a nearby recipient. |
 | Right-click or press Backspace | Return to the gameplay camera while the character puts the wallet away. |
 
 **From the registry to the pocket.** Target a registrar to obtain a state ID, driver license or social registry card. A portrait taken before issue stays with the document when it changes hands. Each wallet holds one of each document type; cash comes from inventory rather than a separate wallet balance.
@@ -41,4 +41,4 @@ At the boutique, choose the outer leather and lining separately. Position a stic
 | [Resource map](docs/setup.md#resource-map) | Where the FiveM scripts, shared catalogue, interface and streamed models live. |
 | [Asset notices](NOTICE.md) | Third-party licenses and individual sticker credits. |
 
-**Runtime:** Qbox · OneSync · `ox_inventory` · `ox_target` · `ox_lib`. The browser showroom runs separately; its page and films are not loaded by the game.
+**Frameworks:** [Auto selection and setup](docs/frameworks.md). **Runtime:** OneSync · `ox_inventory` · `ox_target` · `ox_lib`. The browser showroom runs separately; its page and films are not loaded by the game.

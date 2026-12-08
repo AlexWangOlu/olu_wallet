@@ -466,7 +466,7 @@ exports('useDocument',function(data)
     if active then return note(WalletL('close_your_wallet_before_using_a_loose_document')) end
     exports.ox_inventory:useItem(data) -- ox validates the use and emits its server-side usedItem event
 end)
-AddEventHandler('QBCore:Client:OnPlayerUnload',function() if active then clean(active) end end)
+AddEventHandler('QBCore:Client:OnPlayerUnload',function() if active then clean(active) end end);RegisterNetEvent('esx:onPlayerLogout',function() if active then clean(active) end end)
 AddEventHandler('onResourceStop',function(r) if r==GetCurrentResourceName() and active then clean(active) end end)
 
 

@@ -28,7 +28,7 @@ local function enter(slot,fromShop)
         local w=lib.callback.await('olu_wallet:open',false,slot);if editor~=s then return end
         if not w or not A.items[w.name] then lib.notify({description=WalletL('the_wallet_has_moved_select_it_again')});return exit(s) end
         s.token=w.token;s.slot=slot;s.id=w.id;s.kind=A.items[w.name];local k=A.items[w.name];s.focus=true;SetNuiFocus(true,true)
-        SendNUIMessage({atelier='edit',session=s.serial,kind=k,style=A.styles[k],palette=A.palette,street=A.street,finish=A.validate(k,w.finish) or A.defaults(k)})
+        SendNUIMessage({atelier='edit',lang=GetConvar('olu_wallet:locale','en'),session=s.serial,kind=k,style=A.styles[k],palette=A.palette,street=A.street,finish=A.validate(k,w.finish) or A.defaults(k)})
         local readyBy=GetGameTimer()+3000
         while editor==s and s.ready==nil and GetGameTimer()<readyBy do Wait(0) end
         if editor==s and not s.ready then
@@ -51,4 +51,4 @@ RegisterNUICallback('atelierSave',function(body,cb)
 end)
 CreateThread(function()while true do Wait(350);local s=editor;if s and (s.ped~=PlayerPedId() or IsEntityDead(s.ped) or IsPauseMenuActive() or GetGameTimer()>s.ends or (s.focus and (LocalPlayer.state.invOpen or not IsGameplayCamRendering()))) then exit(s) end end end)
 AddEventHandler('onResourceStop',function(r)if r==GetCurrentResourceName() then exit(editor) end end)
-AddEventHandler('olu_wallet:studio:reset',function()exit(editor)end);AddEventHandler('QBCore:Client:OnPlayerUnload',function()exit(editor)end)
+AddEventHandler('olu_wallet:studio:reset',function()exit(editor)end);AddEventHandler('QBCore:Client:OnPlayerUnload',function()exit(editor)end);RegisterNetEvent('esx:onPlayerLogout',function()exit(editor)end)

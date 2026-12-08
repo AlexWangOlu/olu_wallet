@@ -11,4 +11,4 @@ RegisterNetEvent('olu_wallet:inspect:read',function(r,self)
     end
     lib.registerContext({id='olu_wallet:credential',title=WalletL(r.kind),options=fields});lib.showContext('olu_wallet:credential')
 end)
-AddEventHandler('QBCore:Client:OnPlayerUnload',function()generation=generation+1 end)
+AddEventHandler('QBCore:Client:OnPlayerUnload',function()generation=generation+1 end);RegisterNetEvent('esx:onPlayerLogout',function()generation=generation+1 end)

@@ -2,13 +2,14 @@
 
 # Installation
 
-Start with a working Qbox server using OneSync, `ox_inventory`, `ox_target` and `ox_lib`. Keep its existing framework/database startup order. The FXServer `yarn` resource installs the two pinned, server-side image codecs on first start; no NUI build step is needed.
+Choose your [framework and inventory setup](frameworks.md), then start with OneSync, `ox_inventory`, `ox_target` and `ox_lib`. Keep its existing framework/database startup order. The FXServer `yarn` resource installs the two pinned, server-side image codecs on first start; no NUI build step is needed.
 
 1. Extract the release so the manifest is at `resources/[local]/olu_wallet/fxmanifest.lua`. Keep the folder name **olu_wallet**: inventory exports and some NUI callbacks use it literally.
-2. Merge the entries from [install/items.lua](../install/items.lua) into `ox_inventory/data/items.lua`. **Do not replace the inventory file.** For existing `id_card` and `driver_license` entries, preserve your label, image and other metadata settings; choose a single use handler. The wallet reader uses `client.export = 'olu_wallet.useDocument'`, `stack = false` and `consume = 0`. Prices debit the Qbox bank account; giving/dropping cash uses the inventory item `money`.
+2. Merge the entries from [install/items.lua](../install/items.lua) into `ox_inventory/data/items.lua`. **Do not replace the inventory file.** For existing `id_card` and `driver_license` entries, preserve your label, image and other metadata settings; choose a single use handler. The wallet reader uses `client.export = 'olu_wallet.useDocument'`, `stack = false` and `consume = 0`. Prices debit the framework bank account (physical cash on standalone); giving/dropping cash uses the inventory item `money`.
 3. Add the following **after** your existing dependency setup and before starting the wallet. Restart the server after changing inventory definitions.
 
 ```cfg
+setr olu_wallet:framework auto
 setr olu_wallet:locale en
 setr olu_wallet:portrait auto
 set olu_wallet:inspect builtin
@@ -48,6 +49,7 @@ For a control check, reopen a wallet after inspecting a document, retake a portr
 | `client/` | Wallet sessions, palm placement, hit tests and camera transitions. |
 | `server/` | Inventory, purchases, issuance, portrait processing and persistence. |
 | `shared/` | Catalogue, palettes and data used by both sides. |
+| `ui/` | React source and build instructions for the in-game boutique and atelier. |
 | `web/` | In-game NUI, cover painter, meshes, sticker library and textures. |
 | `stream/` | FiveM drawables, animation dictionaries and archetypes. |
 

@@ -56,6 +56,7 @@ for _,n in ipairs({'SetPedCanArmIk','SetPedCanHeadIk','SetPedCanLegIk','SetPedCa
 function GetConvarInt(name)return 0 end
 function RegisterCommand(n,f)commands[n]=f end
 function AddEventHandler(n,f)hooks[n]=f end
+RegisterNetEvent=AddEventHandler
 exports=setmetatable({ox_inventory={useItem=function(_,data,f)f(data)end}},{__call=function(_,n,f)api[n]=f end})
 for _,n in ipairs({'IsPedInAnyVehicle','IsPedFalling','IsPedSwimming','IsPedCuffed','IsPedRagdoll','IsPauseMenuActive'})do _G[n]=function()return false end end
 for _,n in ipairs({'IsModelInCdimage','IsModelValid','HasModelLoaded','HasAnimDictLoaded','IsEntityPlayingAnim'})do _G[n]=function()return true end end

@@ -2,8 +2,8 @@ fx_version 'cerulean'
 game 'gta5'
 
 name 'olu_wallet'
-description 'Marlow Wallet | Leather atelier and document registry for Qbox'
-version '1.1.0'
+description 'Marlow Wallet | Leather atelier and document registry for FiveM'
+version '1.2.0-rc.1'
 
 ui_page 'web/index.html'
 
@@ -11,7 +11,6 @@ dependencies {
     'yarn',
     'ox_target',
     'ox_lib',
-    'qbx_core',
     'ox_inventory',
 }
 
@@ -50,6 +49,8 @@ client_scripts {
 }
 
 server_scripts {
+    'server/framework.lua',
+    'server/scatter.lua',
     'server/documents.lua',
     'server/registry.lua',
     'server/inspection.lua',

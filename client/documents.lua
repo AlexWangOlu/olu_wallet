@@ -57,7 +57,7 @@ function D.open(s)
     if next(a.faces) then pump(a) end
 end
 local function reset() D.close() end
-RegisterNetEvent('QBCore:Client:OnPlayerUnload',reset)
+RegisterNetEvent('QBCore:Client:OnPlayerUnload',reset);RegisterNetEvent('esx:onPlayerLogout',reset)
 AddEventHandler('onResourceStop',function(name) if name==GetCurrentResourceName() then
     reset();for _,f in pairs(pool) do DestroyDui(f.dui) end;pool={}
 end end)

@@ -122,6 +122,6 @@ CreateThread(function()while true do
     end
     Wait(s and (s.mode=='live' or s.mode=='exposing' or s.mode=='dialogue') and 0 or 150)
 end end)
-AddEventHandler('QBCore:Client:OnPlayerUnload',function()clear(session)end)
+AddEventHandler('QBCore:Client:OnPlayerUnload',function()clear(session)end);RegisterNetEvent('esx:onPlayerLogout',function()clear(session)end)
 AddEventHandler('onResourceStop',function(r)if r==GetCurrentResourceName() or r=='ox_target' then clear(session) end end)
 AddEventHandler('olu_wallet:studio:reset',function()clear(session)end)

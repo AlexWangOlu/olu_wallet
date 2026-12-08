@@ -105,9 +105,11 @@ local function act(src,token,op,key,amount,target)
         -- Debit exact slots: loose cash can span the pocket and equipment slot 68.
         -- Restore the same slots/metadata if creation or credit fails (even with full pockets).
         local removed,left={},amount
-        local function refund()
+        local function refund(spent)
+            spent=spent or 0
             for _,part in ipairs(removed) do
-                assert(ox:AddItem(src,'money',part.count,part.metadata,part.slot),'cash rollback failed')
+                local keep=math.min(spent,part.count);spent=spent-keep
+                if part.count>keep then assert(ox:AddItem(src,'money',part.count-keep,part.metadata,part.slot),'cash rollback failed') end
             end
         end
         for i,item in pairs(ox:GetInventoryItems(src) or {}) do
@@ -121,9 +123,17 @@ local function act(src,token,op,key,amount,target)
         if left~=0 then refund();return false,WalletL('insufficient_cash') end
         local success,result=pcall(function()
             if op=='give' then return ox:AddItem(target,'money',amount) end
-            return ox:CustomDrop('Cash',{{'money',amount}},GetEntityCoords(GetPlayerPed(src))-vector3(0,0,.8),nil,nil,Player(src).state.instance,joaat('prop_cash_pile_01'))
+            local ped=GetPlayerPed(src);local pos=GetEntityCoords(ped);local heading=GetEntityHeading(ped);local instance=Player(src).state.instance
+            return WalletScatter.place(amount,function(share,offset,dist)
+                local a=math.rad(heading+offset)
+                local spot=pos+vector3(-math.sin(a)*dist,math.cos(a)*dist,-.8)
+                return ox:CustomDrop('Cash',{{'money',share}},spot,nil,nil,instance,joaat('prop_cash_pile_01'))
+            end)
         end)
-        if not success or not result then refund();return false,WalletL('action_failed_cash_refunded') end
+        if success and op=='drop' and result>0 and result<amount then
+            refund(result);return true,WalletL('cash_partial'):format(result,amount-result)
+        end
+        if not success or not result or result==0 then refund();return false,WalletL('action_failed_cash_refunded') end
     else return false,WalletL('unknown_action') end
     return true
 end

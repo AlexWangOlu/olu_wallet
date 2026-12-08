@@ -8,7 +8,6 @@ local function socialNumber(cid)
     return 'SA-'..digits:sub(1,3)..'-'..digits:sub(4,5)..'-'..digits:sub(6)
 end
 -- Packed identity belongs to the item, never to the next wallet holder.
-function WalletIdentity(src) local p=exports.qbx_core:GetPlayer(src);return p and p.PlayerData end
 function WalletRecord(src,kind,m)
     if m.oluDocument and m.oluDocument.kind==kind then return m.oluDocument end
     local p=WalletIdentity(src);if not p then return end
@@ -20,7 +19,7 @@ function WalletRecord(src,kind,m)
     end
     return {kind=kind,owner=id,first=m.firstname or m.firstName or c.firstname,last=m.lastname or m.lastName or c.lastname,
         birth=kind~='social' and (m.birthdate or m.dob or c.birthdate) or nil,sex=m.sex or ({[0]='M',[1]='F'})[tonumber(m.gender or c.gender)],
-        number=m.number or (kind=='social' and m.ssn) or m.cardId or (kind=='social' and (id and socialNumber(id) or '—') or ((kind=='driver' and 'SA-D / ' or 'SA-I / ')..(id or '—'))),
+        number=m.number or (kind=='social' and m.ssn) or m.cardId or (kind=='social' and (id and socialNumber(id) or '—') or ((kind=='driver' and 'SA-D / ' or 'SA-I / ')..(WalletFramework.publicId(id) or '—'))),
         expiry=m.expiry or m.expires,vehicleClass=m.vehicleClass or m.class,issued=m.issued,status=status,endorsements=m.endorsements,
         height=m.height,weight=m.bodyWeight,hair=m.hair,eyes=m.eyes}
 end
