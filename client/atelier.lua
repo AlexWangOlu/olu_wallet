@@ -8,7 +8,7 @@ local function enter(slot,fromShop)
     if editor or exports.olu_wallet:isViewingWallet() or (not fromShop and not IsGameplayCamRendering()) then
         lib.notify({description=WalletL('leave_the_current_camera_or_menu_then_enter_the_atelier'),type='error'});return false
     end
-    if LocalPlayer.state.invOpen then exports.ox_inventory:closeInventory() end
+    if LocalPlayer.state.invOpen then WalletClientItems:closeInventory() end
     serial=serial+1;local s={serial=serial,ped=PlayerPedId(),ends=GetGameTimer()+240000};editor=s
     local ok,err=xpcall(function()
         -- The shop camera and NUI may still own the render pass after release.
@@ -19,7 +19,7 @@ local function enter(slot,fromShop)
             lib.notify({description=WalletL('another_camera_or_menu_is_active_close_it_and_try_again'),type='error'});return exit(s)
         end
         if not slot then
-            local opts={};for i,it in pairs(exports.ox_inventory:GetPlayerItems() or {}) do local kind=A.items[it.name];if kind then opts[#opts+1]={value=tostring(it.slot or i),label=A.styles[kind].label..' · #'..(it.slot or i)} end end
+            local opts={};for i,it in pairs(WalletClientItems:GetPlayerItems() or {}) do local kind=A.items[it.name];if kind then opts[#opts+1]={value=tostring(it.slot or i),label=A.styles[kind].label..' · #'..(it.slot or i)} end end
             table.sort(opts,function(a,b)return tonumber(a.value)<tonumber(b.value) end)
             if #opts==0 then lib.notify({description=WalletL('no_wallets_in_your_inventory')});return exit(s) end
             if #opts==1 then slot=tonumber(opts[1].value) else local r=lib.inputDialog(WalletL('choose_a_wallet_to_customize'),{{type='select',label=WalletL('wallet'),options=opts,required=true}});slot=r and tonumber(r[1]) end

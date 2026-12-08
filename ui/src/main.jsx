@@ -23,21 +23,7 @@ function open(mode, data) {
   slot.style.display = "contents";
   shadow.append(style, slot);
   root = createRoot(slot);
-  root.render(
-    mode === "shop" ? (
-      <Shop data={data} />
-    ) : (
-      <Editor
-        data={data}
-        advanced={(next) => {
-          close();
-          window.dispatchEvent(
-            new CustomEvent("wallet:advanced", { detail: next }),
-          );
-        }}
-      />
-    ),
-  );
+  root.render(mode === "shop" ? <Shop data={data} /> : <Editor data={data} />);
 }
 window.addEventListener("message", ({ data: m }) => {
   if (m?.atelier === "edit") open("editor", m);

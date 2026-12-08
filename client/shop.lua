@@ -4,10 +4,10 @@ local function close(s)
     if not s or desk~=s then return end;desk=nil;WalletStudioCamera.release(s);if s.focus then SetNuiFocus(false,false) end;SendNUIMessage({boutique='close'})
 end
 local function leave()
-    version=version+1;close(desk);if clerk and DoesEntityExist(clerk) then if GetResourceState('ox_target')=='started' then exports.ox_target:removeLocalEntity(clerk,option) end;DeleteEntity(clerk) end;clerk=nil
+    version=version+1;close(desk);if clerk and DoesEntityExist(clerk) then if not WalletProviders.target or GetResourceState('ox_target')=='started' then WalletTarget:removeLocalEntity(clerk,option) end;DeleteEntity(clerk) end;clerk=nil
 end
 local function owned()
-    local rows={};for k,it in pairs(exports.ox_inventory:GetPlayerItems() or {})do local id=WalletAtelier.items[it.name];if id then rows[#rows+1]={kind=id,slot=it.slot or k} end end;table.sort(rows,function(a,b)return a.slot<b.slot end);return rows
+    local rows={};for k,it in pairs(WalletClientItems:GetPlayerItems() or {})do local id=WalletAtelier.items[it.name];if id then rows[#rows+1]={kind=id,slot=it.slot or k} end end;table.sort(rows,function(a,b)return a.slot<b.slot end);return rows
 end
 local function talk()
     for _=1,8 do if not IsNuiFocused() then break end;Wait(25) end
@@ -23,7 +23,7 @@ local function sync(row)
     if point then leave();point:remove();point=nil end
     if not row or not row.active then return end
     point=lib.points.new({coords=coords,heading=p.h,distance=40,onExit=leave,onEnter=function()
-    local v=version;CreateThread(function()local m=joaat(B.model);if not pcall(lib.requestModel,m,4500) then return end;if version==v then clerk=CreatePed(4,m,p.x,p.y,p.z-1.,p.h,false,false);if clerk~=0 then SetEntityAsMissionEntity(clerk,true,true);FreezeEntityPosition(clerk,true);SetEntityInvincible(clerk,true);SetBlockingOfNonTemporaryEvents(clerk,true);exports.ox_target:addLocalEntity(clerk,{{name=option,label=WalletL('speak_to_the_leather_merchant'),icon='fa-solid fa-bag-shopping',distance=2.4,onSelect=function()CreateThread(talk)end}}) end end;SetModelAsNoLongerNeeded(m) end)
+    local v=version;CreateThread(function()local m=joaat(B.model);if not pcall(lib.requestModel,m,4500) then return end;if version==v then clerk=CreatePed(4,m,p.x,p.y,p.z-1.,p.h,false,false);if clerk~=0 then SetEntityAsMissionEntity(clerk,true,true);FreezeEntityPosition(clerk,true);SetEntityInvincible(clerk,true);SetBlockingOfNonTemporaryEvents(clerk,true);WalletTarget:addLocalEntity(clerk,{{name=option,label=WalletL('speak_to_the_leather_merchant'),icon='fa-solid fa-bag-shopping',distance=2.4,onSelect=function()CreateThread(talk)end}}) end end;SetModelAsNoLongerNeeded(m) end)
 end})
 end
 RegisterNetEvent('olu_wallet:boutique:site',sync)

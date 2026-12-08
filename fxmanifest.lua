@@ -3,20 +3,18 @@ game 'gta5'
 
 name 'olu_wallet'
 description 'Marlow Wallet | Leather atelier and document registry for FiveM'
-version '1.2.0-rc.1'
+version '1.2.0-rc.2'
 
 ui_page 'web/index.html'
 
 dependencies {
+    '/onesync',
     'yarn',
-    'ox_target',
-    'ox_lib',
-    'ox_inventory',
 }
 
 -- Explicit order: config and catalog before their consumers; no wildcard script loading.
 shared_scripts {
-    '@ox_lib/init.lua',
+    'shared/providers.lua',
     'shared/locale.lua',
     'config/studio.lua',
     'shared/catalog.lua',
@@ -25,6 +23,8 @@ shared_scripts {
 
 client_scripts {
     'config/client.lua',
+    'client/providers.lua',
+    'client/pocket.lua',
     'client/collection.lua',
     'client/fit.lua',
     'client/stickers.lua',
@@ -33,6 +33,7 @@ client_scripts {
     'client/pose.lua',
     'client/mechanisms.lua',
     'client/cash.lua',
+    'client/scatter.lua',
     'client/portrait.lua',
     'client/inspection.lua',
     'client/documents.lua',
@@ -50,6 +51,7 @@ client_scripts {
 
 server_scripts {
     'server/framework.lua',
+    'server/pocket.lua',
     'server/scatter.lua',
     'server/documents.lua',
     'server/registry.lua',

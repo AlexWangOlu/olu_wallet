@@ -88,7 +88,7 @@ const assert = require("node:assert/strict");
     await p.locator(".tile").first().click();
     const host = await p.locator("#wallet-commerce #model").boundingBox();
     await p.mouse.click(
-      host.x + host.width * 0.46,
+      host.x + host.width * 0.31,
       host.y + host.height * 0.46,
     );
     await p.locator(".layer").first().waitFor();
@@ -110,8 +110,34 @@ const assert = require("node:assert/strict");
     }, saved);
     await p.locator(".layer").click();
     await p.getByRole("slider", { name: "旋转", exact: true }).fill("-15");
-    await p.getByRole("button", { name: "更多工具" }).click();
-    await p.waitForFunction(() => !document.querySelector("#atelier").hidden);
+    assert.equal(await p.getByRole("button", { name: "更多工具" }).count(), 0);
+    await p.getByRole("button", { name: "自制", exact: true }).click();
+    await p.getByPlaceholder("刺绣短句").fill("STUDIO");
+    await p.getByRole("button", { name: "放置", exact: true }).click();
+    await p.mouse.click(
+      host.x + host.width * 0.54,
+      host.y + host.height * 0.48,
+    );
+    assert.equal(await p.locator(".layer").count(), 2);
+    await p.getByRole("button", { name: "配色", exact: true }).click();
+    await p.locator(".swatches button").first().click();
+    await p.getByRole("button", { name: "展开钱包", exact: true }).click();
+    await p.waitForTimeout(650);
+    await p.getByRole("button", { name: "合上钱包", exact: true }).click();
+    await p.getByRole("button", { name: "贴纸", exact: true }).click();
+    for (const width of [768, 1024, 1920, 3840]) {
+      await p.setViewportSize({ width, height: 900 });
+      assert(
+        await p
+          .locator("#filters")
+          .evaluate(
+            (e) =>
+              e.scrollWidth <= e.clientWidth + 1 &&
+              getComputedStyle(e).userSelect === "none",
+          ),
+      );
+    }
+    await p.setViewportSize({ width: 1366, height: 900 });
     await p.evaluate(() => {
       postMessage({ atelier: "close" }, "*");
       postMessage(
@@ -129,20 +155,49 @@ const assert = require("node:assert/strict");
         "*",
       );
     });
-    await p.getByRole("button", { name: /购买钱包/ }).click();
+    await p.getByRole("button", { name: /我想看看钱包/ }).click();
     assert.equal(await p.locator(".items button").count(), 8);
     await p.locator(".items button").last().click();
     await p.getByRole("button", { name: "购买 · $180", exact: true }).click();
     await p.getByRole("button", { name: "返回", exact: true }).click();
-    await p.getByRole("button", { name: /定制钱包/ }).click();
+    await p.getByRole("button", { name: /改一下自己的钱包/ }).click();
     await p.getByRole("button", { name: "进入定制", exact: true }).click();
     assert.equal(calls.find((c) => c[0] === "boutiqueDIY")[1].slot, 5);
     assert(calls.find((c) => c[0] === "boutiqueBuy"));
     await p.evaluate(() => postMessage({ boutique: "close" }, "*"));
     await p.waitForSelector("#wallet-commerce", { state: "detached" });
+    await p.evaluate(() =>
+      postMessage(
+        {
+          walletForm: {
+            id: 4,
+            title: "Pocket",
+            lang: "en",
+            fields: [
+              {
+                type: "select",
+                label: "Item",
+                options: [{ value: "7", label: "Saddle" }],
+              },
+            ],
+          },
+        },
+        "*",
+      ),
+    );
+    await Promise.all([
+      p.waitForResponse((r) => r.url().endsWith("/walletFormResult")),
+      p.getByRole("button", { name: "Confirm" }).click(),
+    ]);
+    assert.deepEqual(calls.find((c) => c[0] === "walletFormResult")[1], {
+      id: 4,
+      values: ["7"],
+    });
+    await p.evaluate(() => postMessage({ walletForm: false }, "*"));
+    await p.waitForSelector("dialog[open]", { state: "detached" });
     assert.deepEqual(errors, []);
     console.log(
-      "PASS compiled React shop/DIY, sticker grid, saved-layer recovery, lettering, legacy handoff, buy & customize, teardown",
+      "PASS compiled React shop/DIY, sticker grid, saved-layer recovery, lettering, integrated tools, buy & customize, teardown",
     );
   } finally {
     server.close();

@@ -1,4 +1,4 @@
-local B=WalletBoutique;local sessions,locks={},{};local ox=exports.ox_inventory
+local B=WalletBoutique;local sessions,locks={},{};local ox=WalletItems
 local function nearby(src)
     local ped=GetPlayerPed(src);local shop=StudioRegistry.db.shop;local p=shop.pos;return shop.active and ped~=0 and GetEntityHealth(ped)>0 and GetPlayerRoutingBucket(src)==B.bucket and #(GetEntityCoords(ped)-vector3(p.x,p.y,p.z))<3.5
 end

@@ -1,5 +1,5 @@
 -- Single-use action tickets bind an ox slot, wallet instance and the contents the user saw.
-local ox=exports.ox_inventory
+local ox=WalletItems
 local wallets=WalletAtelier.items
 local kinds={id_card='state',driver_license='driver',social_security_card='social'}
 local tickets,busy={},{}
@@ -51,8 +51,8 @@ end
 exports('resolveForInspect',resolve)
 
 -- Local server event from ox's verified use lifecycle; never trust client-supplied card data.
-AddEventHandler('ox_inventory:usedItem',function(src,name,slot,usedMetadata)
-    if GetConvarInt('olu_wallet:looseReader',1)==0 then return end
+AddEventHandler(WalletProviders.inventory and 'ox_inventory:usedItem' or 'olu_wallet:pocket:used',function(src,name,slot,usedMetadata)
+    if (WalletProviders.inventory and GetConvarInt('olu_wallet:looseReader',1)==0) then return end
     local kind=kinds[name];if not kind or busy[src] or not integer(slot) or not usable(src) then return end
     local item=ox:GetSlot(src,slot)
     if not item or item.name~=name or not lib.table.matches(item.metadata,usedMetadata or {}) then return end
@@ -64,7 +64,7 @@ AddEventHandler('ox_inventory:usedItem',function(src,name,slot,usedMetadata)
     -- Do not stamp a single identity onto every card in a legacy stack.
     local address={loose=true,slot=slot,name=name,id=id,count=item.count,metadata=m,record=record}
     if not WalletInspect.open(src,name,address) then
-        TriggerClientEvent('ox_lib:notify',src,{type='inform',description=WalletL('inspection_unavailable_put_away_the_document_first')})
+        TriggerClientEvent('olu_wallet:notice',src,{type='inform',description=WalletL('inspection_unavailable_put_away_the_document_first')})
     end
 end)
 local function closeTo(src,dst)
@@ -102,6 +102,25 @@ local function act(src,token,op,key,amount,target)
         if not integer(amount) or (ox:Search(src,'count','money') or 0)<amount then return false,WalletL('invalid_amount_or_insufficient_cash') end
         if op=='give' and (not closeTo(src,target) or not ox:CanCarryItem(target,'money',amount)) then return false,WalletL('recipient_moved_away_is_busy_or_has_no_room') end
         if op=='drop' and GetPlayerRoutingBucket(src)~=0 then return false,WalletL('cash_cannot_be_dropped_in_this_instance') end
+        local landings
+        if op=='drop' then
+            local ped=GetPlayerPed(src);local pos=GetEntityCoords(ped);local heading=GetEntityHeading(ped)
+            local instance=Player(src).state.instance;local ident=WalletIdentity(src);local identity=ident and ident.citizenid
+            landings={}
+            WalletScatter.place(amount,function(_,offset,dist)
+                local a=math.rad(heading+offset)
+                landings[#landings+1]=pos+vector3(-math.sin(a)*dist,math.cos(a)*dist,-.85);return true
+            end)
+            for _,id in ipairs(GetPlayers()) do
+                local viewer=tonumber(id);local other=GetPlayerPed(viewer)
+                if other~=0 and GetPlayerRoutingBucket(viewer)==0 and Player(viewer).state.instance==instance and #(GetEntityCoords(other)-pos)<40 then
+                    TriggerClientEvent('olu_wallet:cash:flight',viewer,src,landings)
+                end
+            end
+            Wait(1560) -- winding up + last note's flight; no money is removed during this wait
+            local current=WalletIdentity(src);if not identity or not current or current.citizenid~=identity or GetPlayerPed(src)~=ped or not usable(src)
+                or GetPlayerRoutingBucket(src)~=0 or Player(src).state.instance~=instance or not wallet(src,t.slot,t.id) then return false,WalletL('wallet_moved_or_request_expired') end
+        end
         -- Debit exact slots: loose cash can span the pocket and equipment slot 68.
         -- Restore the same slots/metadata if creation or credit fails (even with full pockets).
         local removed,left={},amount
@@ -123,10 +142,9 @@ local function act(src,token,op,key,amount,target)
         if left~=0 then refund();return false,WalletL('insufficient_cash') end
         local success,result=pcall(function()
             if op=='give' then return ox:AddItem(target,'money',amount) end
-            local ped=GetPlayerPed(src);local pos=GetEntityCoords(ped);local heading=GetEntityHeading(ped);local instance=Player(src).state.instance
-            return WalletScatter.place(amount,function(share,offset,dist)
-                local a=math.rad(heading+offset)
-                local spot=pos+vector3(-math.sin(a)*dist,math.cos(a)*dist,-.8)
+            local instance=Player(src).state.instance;local i=0
+            return WalletScatter.place(amount,function(share)
+                i=i+1;local spot=landings[i]
                 return ox:CustomDrop('Cash',{{'money',share}},spot,nil,nil,instance,joaat('prop_cash_pile_01'))
             end)
         end)

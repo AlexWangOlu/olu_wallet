@@ -44,6 +44,7 @@ function F.act(s,op,kind)
         amount,target=tonumber(r[1]),tonumber(r[2])
     end
     if IsEntityDead(PlayerPedId()) then return end
+    if op=='drop' then s.throwAmount=amount;return true end -- submit after stowing the wallet
     local ok,why=lib.callback.await('olu_wallet:act',false,v.token,op,key,amount,target)
     if s.closed and op~='inspect' then return end
     if not ok then notify(why or WalletL('action_incomplete'));return end
@@ -53,7 +54,13 @@ end
 -- Cosmetics only: cancelling the animation never changes the committed transaction.
 function F.cashGesture(op,ped)
     local dict,clip='mp_common','givetake1_a'
-    if op=='drop' then dict,clip='anim@arena@celeb@flat@solo@props@','make_it_rain_b_player_b' end
     if not pcall(lib.requestAnimDict,dict,2000) or IsEntityDead(ped) then return end
-    TaskPlayAnim(ped,dict,clip,3.,-3.,op=='drop' and 2500 or 950,48,0.,false,false,false);RemoveAnimDict(dict)
+    TaskPlayAnim(ped,dict,clip,3.,-3.,950,48,0.,false,false,false);RemoveAnimDict(dict)
+end
+
+function F.throwCash(s)
+    if not WalletThrow.prepare() then WalletThrow.release();return notify(WalletL('action_incomplete')) end
+    local ran,ok,msg=pcall(lib.callback.await,'olu_wallet:act',false,s.snapshot.token,'drop',nil,s.throwAmount)
+    WalletThrow.release()
+    notify(ran and (msg or (ok and WalletL('cash_dropped_ready_for_pickup') or WalletL('action_incomplete'))) or WalletL('action_incomplete'),ran and ok)
 end

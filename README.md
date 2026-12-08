@@ -1,6 +1,6 @@
 # OLU Wallet · The Marlow Collection
 
-An in-hand wallet system for FiveM, for Qbox, QBCore, ESX and framework-free servers running ox_inventory. Unfold a bifold, pull a drawer or fan cards around a brass pin. The mechanism changes with the wallet; the documents inside belong to the character.
+An in-hand wallet system for FiveM, for Qbox, QBCore, ESX and framework-free servers, with or without the ox stack. Unfold a bifold, pull a drawer or fan cards around a brass pin. The mechanism changes with the wallet; the documents inside belong to the character.
 
 **[Explore the 3D showroom ↗](https://alexwangolu.github.io/olu_wallet/docs/showroom.html)** &nbsp; · &nbsp; **[Download the resource](https://github.com/AlexWangOlu/olu_wallet/releases/latest)** &nbsp; · &nbsp; [Installation guide](docs/setup.md)
 
@@ -41,4 +41,4 @@ At the boutique, choose the outer leather and lining separately. Position a stic
 | [Resource map](docs/setup.md#resource-map) | Where the FiveM scripts, shared catalogue, interface and streamed models live. |
 | [Asset notices](NOTICE.md) | Third-party licenses and individual sticker credits. |
 
-**Frameworks:** [Auto selection and setup](docs/frameworks.md). **Runtime:** OneSync · `ox_inventory` · `ox_target` · `ox_lib`. The browser showroom runs separately; its page and films are not loaded by the game.
+**Frameworks:** [Auto selection and setup](docs/frameworks.md). **Runtime:** OneSync + FXServer `yarn`. Inventory, targeting and utility providers are independently optional. The browser showroom runs separately; its page and films are not loaded by the game.

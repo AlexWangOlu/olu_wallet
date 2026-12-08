@@ -66,19 +66,114 @@ export const Scene = (() => {
     renderer.render(scene, camera);
     mode.changed?.();
   }
+  let progress = 0,
+    foldFrame = 0,
+    fitting = null,
+    fittingId,
+    fittingSeq = 0;
+  function clearFitting() {
+    ++fittingSeq;
+    fittingId = undefined;
+    if (!fitting) return;
+    fitting.removeFromParent();
+    fitting.traverse((o) => {
+      if (o.isMesh) {
+        o.geometry.dispose();
+        o.material.map?.dispose();
+        o.material.dispose();
+      }
+    });
+    fitting = null;
+  }
+  async function fittingChange() {
+    const id = model?.charm;
+    if (id === fittingId) return;
+    clearFitting();
+    if (!id || !mode.fittingBase || !mode.socket || !/^\w+$/.test(id)) return;
+    fittingId = id;
+    const seq = fittingSeq;
+    try {
+      const resp = await fetch(mode.fittingBase + id + ".json");
+      if (!resp.ok) throw Error();
+      const rows = await resp.json();
+      if (seq !== fittingSeq) return;
+      fitting = new THREE.Group();
+      scene.add(fitting);
+      for (const b of rows) {
+        const g = new THREE.BufferGeometry();
+        for (const [k, a, n, s] of [
+          ["position", b.p, 3, 0.01],
+          ["normal", b.n, 3, 1 / 127],
+          ["uv", b.uv, 2, 0.0001],
+        ])
+          g.setAttribute(
+            k,
+            new THREE.Float32BufferAttribute(
+              a.map((v) => v * s),
+              n,
+            ),
+          );
+        g.setIndex(b.i);
+        const tex = new THREE.TextureLoader().load(
+          mode.fittingBase + b.tex + ".png",
+          () => {
+            if (seq === fittingSeq) redraw();
+          },
+        );
+        tex.flipY = false;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        fitting.add(
+          new THREE.Mesh(
+            g,
+            new THREE.MeshStandardMaterial({
+              map: tex,
+              side: THREE.DoubleSide,
+            }),
+          ),
+        );
+      }
+      pose();
+    } catch {
+      if (seq === fittingSeq) notify("Accessory preview unavailable");
+    }
+  }
   function pose() {
     const box = new THREE.Box3();
     for (const m of meshes) {
       const { part, roll } = m.userData;
-      const b =
-        roll != null ? meta.rolls[part][state][roll] : meta.poses[part][state];
-      m.matrix.copy(matrix(b));
+      const at = (k) =>
+        matrix(roll != null ? meta.rolls[part][k][roll] : meta.poses[part][k]);
+      if (progress === 0 || progress === 1) m.matrix.copy(at(progress));
+      else {
+        const ends = (m.userData.ends ??= [0, 1].map((k) => {
+            const p = V(),
+              q = new THREE.Quaternion(),
+              s = V();
+            at(k).decompose(p, q, s);
+            return { p, q, s };
+          })),
+          [a, b] = ends;
+        m.matrix.compose(
+          V().lerpVectors(a.p, b.p, progress),
+          new THREE.Quaternion().slerpQuaternions(a.q, b.q, progress),
+          V().lerpVectors(a.s, b.s, progress),
+        );
+      }
       m.matrixWorldNeedsUpdate = true;
       m.visible =
-        !meta.samples[part] || meta.samples[part] === (state ? 34 : 1);
+        !meta.samples[part] || meta.samples[part] === (progress < 0.5 ? 1 : 34);
       if (m.visible) {
-        m.geometry.computeBoundingBox();
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
         box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrix));
+      }
+    }
+    if (fitting) {
+      const panel = meshes.find((m) => m.userData.part === mode.socket[0]);
+      if (panel) {
+        fitting.position.copy(
+          V(...mode.socket.slice(1)).applyMatrix4(panel.matrix),
+        );
+        box.union(new THREE.Box3().setFromObject(fitting));
       }
     }
     target = box.getCenter(V());
@@ -153,6 +248,9 @@ export const Scene = (() => {
     redraw();
   }
   function close() {
+    cancelAnimationFrame(foldFrame);
+    progress = 0;
+    clearFitting();
     coverMap?.dispose();
     coverMap = coverCanvas = null;
     session++;
@@ -281,6 +379,7 @@ export const Scene = (() => {
     observer = new ResizeObserver(redraw);
     observer.observe(host);
     await layers();
+    fittingChange();
     if (epoch !== session) return;
   }
   function faceCover() {
@@ -315,6 +414,16 @@ export const Scene = (() => {
     return Math.min(0.999, v);
   }
   function refresh() {
+    if (model) {
+      for (const m of meshes) {
+        const tag = m.userData.tag;
+        if (tag === "01" || tag === "02")
+          m.material.color.set(
+            "#" + (tag === "02" ? model.inner : model.outer),
+          );
+      }
+      fittingChange();
+    }
     if (model && coverCanvas) AtelierArt.draw(coverCanvas, model, model._style);
     redraw();
   }
@@ -495,6 +604,22 @@ export const Scene = (() => {
     flip() {
       if (meta && renderer) {
         state = 1 - state;
+        cancelAnimationFrame(foldFrame);
+        const start = performance.now(),
+          from = progress,
+          to = state,
+          ms = 580 * Math.abs(to - from);
+        if (ms > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          const step = (now) => {
+            const t = Math.min(1, (now - start) / ms);
+            progress = from + (to - from) * t * t * (3 - 2 * t);
+            pose();
+            if (t < 1) foldFrame = requestAnimationFrame(step);
+          };
+          foldFrame = requestAnimationFrame(step);
+          return;
+        }
+        progress = to;
         pose();
       }
     },

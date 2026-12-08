@@ -2,7 +2,29 @@
 
 # Choose a framework
 
-The wallet uses a framework for character identity and shop payments, **not** for inventory slots. OneSync, `ox_lib`, `ox_target`, `ox_inventory` and its database dependencies remain required on every stack. Stock `qb-inventory` and the default ESX inventory do not provide this contract.
+The wallet uses a framework for character identity and shop payments, **not** for inventory slots. Choose each capability independently. `auto` uses the ox resource if it is already started, otherwise the built-in provider. Pin production settings to avoid changing storage if a resource fails to start.
+
+| Replicated setting | `ox` | `builtin` |
+|---|---|---|
+| `olu_wallet:inventory` | ox_inventory slots and use handlers | 48 persistent pocket slots for wallets, credentials and notes; `/wallet` opens the pocket |
+| `olu_wallet:utility` | ox_lib | wallet-local callbacks, dialogs, prompts and streaming |
+| `olu_wallet:target` | ox_target | approach either clerk and press **E** |
+
+Target auto selection: `ox_target` → `qb-target` → proximity prompt. Set `setr olu_wallet:target qb` to select [qb-target’s entity API](https://github.com/qbcore-framework/qb-target/blob/main/registration.lua) explicitly. A framework or inventory you install may have its own requirements; these settings affect only the wallet.
+
+For a server with no ox resources:
+
+```cfg
+setr olu_wallet:inventory builtin
+setr olu_wallet:utility builtin
+setr olu_wallet:target builtin
+setr olu_wallet:framework auto
+ensure olu_wallet
+```
+
+Pocket data lives in resource KVP, keyed by character (license on framework-free servers). There is no SQL import or item registration for this mode. Grant an initial wallet with `walletgrant 12 olu_saddle_wallet 1` or notes with `walletgrant 12 money 100` from the server console. An operator may delegate this explicitly via `add_ace group.admin command.walletgrant allow`. Other **server** resources can call `exports.olu_wallet:AddPocketItem(serverId, name, count, metadata)` in pocket mode. Check the boolean return before completing the calling operation.
+
+The pocket coexists with qb-inventory and ESX inventories; it does **not** mirror their slots, balances or metadata. QB/ESX shop purchases still debit the configured framework account. On standalone, the shop uses pocket cash. Inventory changes are not migrations: back up the original store and resource KVP before switching. The table below describes the optional **ox inventory** path.
 
 | Wallet provider | Identity | Boutique payment | Inventory setup |
 |---|---|---|---|
@@ -13,7 +35,7 @@ The wallet uses a framework for character identity and shop payments, **not** fo
 
 Set `setr olu_wallet:framework auto` **before** starting the wallet. Auto checks `qbx_core`, `qb-core`, `es_extended`, then standalone. Start the intended framework first. Use an explicit provider on mixed stacks. A provider stays selected until the wallet restarts: a framework restart must never switch a live purchase to a different bank. Keep inventory and database backups; changing frameworks does not migrate character IDs or documents.
 
-### Fresh QB or standalone server without an ox bridge
+### Optional: fresh QB or standalone server that specifically wants ox_inventory
 
 Skip this section if your ox inventory already loads and saves characters. For a **fresh** ox_inventory installation with its current `modules.mysql.server` **`db.setup(schema)`** API:
 

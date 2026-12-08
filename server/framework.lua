@@ -11,7 +11,7 @@ if mode == 'auto' then
 end
 assert(mode == 'standalone' or providers[mode], 'Unknown olu_wallet:framework')
 WalletFramework = {name = mode}
-print(('[olu_wallet] Framework: %s; inventory: ox_inventory'):format(mode))
+print(('[olu_wallet] Framework: %s; inventory: %s'):format(mode,WalletProviders.inventory and 'ox_inventory' or 'pocket'))
 local function player(src)
     if not providers[mode] or GetResourceState(providers[mode]) ~= 'started' then return end
     if mode == 'qbox' then return exports.qbx_core:GetPlayer(src) end
@@ -20,7 +20,7 @@ local function player(src)
 end
 function WalletIdentity(src)
     if mode == 'standalone' then
-        local inv = exports.ox_inventory:GetInventory(src)
+        local inv = WalletItems:GetInventory(src)
         if not inv or not inv.player or type(inv.owner) ~= 'string' then return end
         -- Do not print a FiveM license identifier on a document.
         local key = 'standalone:cid:' .. inv.owner
@@ -34,7 +34,7 @@ function WalletIdentity(src)
     return { citizenid = WalletFramework.publicId(p.getIdentifier()), charinfo = { firstname = p.get('firstName') or p.getName(), lastname = p.get('lastName') or '', birthdate = p.get('dateofbirth'), gender = sex == 'm' and 0 or sex == 'f' and 1 or nil }, metadata = {} }
 end
 function WalletFramework.debit(src, account, amount)
-    if mode == 'standalone' then return exports.ox_inventory:RemoveItem(src, 'money', amount) end
+    if mode == 'standalone' then return WalletItems:RemoveItem(src, 'money', amount) end
     local p = player(src); if not p then return false end
     if mode == 'esx' then
         local a = p.getAccount(account); if not a or a.money < amount then return false end
@@ -43,7 +43,7 @@ function WalletFramework.debit(src, account, amount)
     return (p.Functions.GetMoney(account) or 0) >= amount and p.Functions.RemoveMoney(account, amount, 'wallet-boutique') == true
 end
 function WalletFramework.credit(src, account, amount)
-    if mode == 'standalone' then return exports.ox_inventory:AddItem(src, 'money', amount) end
+    if mode == 'standalone' then return WalletItems:AddItem(src, 'money', amount) end
     local p = player(src); if not p then return false end
     if mode == 'esx' then if not p.getAccount(account) then return false end; p.addAccountMoney(account, amount, 'wallet-boutique-refund'); return true end
     return p.Functions.AddMoney(account, amount, 'wallet-boutique-refund') == true

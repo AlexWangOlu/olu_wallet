@@ -47,7 +47,7 @@ lib.callback.register('olu_wallet:studio:admin',function(src,a)
         if a.op=='issue' then
             if type(a.target)~='number' or not math.tointeger(a.target) then return no(WalletL('select_a_holder')) end
             local r=S.issue(a,S.name(p));if not r.ok then return r end
-            TriggerClientEvent('ox_lib:notify',a.target,{type='success',description=WalletL('collected')..C.kinds[a.kind].label})
+            TriggerClientEvent('olu_wallet:notice',a.target,{type='success',description=WalletL('collected')..C.kinds[a.kind].label})
             return S.snapshot()
         end
         return station(src,a,S.name(p)) end,debug.traceback)

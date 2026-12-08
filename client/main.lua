@@ -427,12 +427,15 @@ local function start(kind,inspect,slot,expected,fitSnapshot)
         if not s.snapshot or (expected and expected~=s.snapshot.id) then note(WalletL('wallet_unavailable'));return end
         open(s)
     end,debug.traceback);clean(s)
-    if ok and s.foldComplete and s.cashAct and eligible(s.ped) then WalletFlow.cashGesture(s.cashAct,s.ped) end
+    if ok and s.foldComplete and s.cashAct and eligible(s.ped) then
+        if s.cashAct=='drop' then WalletFlow.throwCash(s) else WalletFlow.cashGesture(s.cashAct,s.ped) end
+    end
     if ok and s.slot and s.foldComplete and s.action=='inspect' and eligible(s.ped) then WalletFlow.act(s,'inspect',s.actionKind) end
     if not ok then print('[olu_wallet] '..err);note(WalletL('could_not_display_wallet_check_f8_for_diagnostics')) end end)
 end
 AddEventHandler('olu_wallet:atelier:cover',function(kind,slot,id)start(kind,1,slot,id)end)
-exports('useWallet',function(data) trace('inventory use '..tostring(data.name));if not active then exports.ox_inventory:useItem(data,function(ok) trace('inventory accepted='..tostring(not not ok));if ok then start((data.name or ''):match('^olu_(%w+)_wallet$'),nil,ok.slot or data.slot) end end) end end)
+AddEventHandler('olu_wallet:pocket:open',function(k,slot)if not WalletProviders.inventory then start(k,nil,slot)end end)
+exports('useWallet',function(data) if not WalletProviders.inventory then return end; trace('inventory use '..tostring(data.name));if not active then WalletClientItems:useItem(data,function(ok) trace('inventory accepted='..tostring(not not ok));if ok then start((data.name or ''):match('^olu_(%w+)_wallet$'),nil,ok.slot or data.slot) end end) end end)
 -- The preview spawns local props only. It never grants a wallet or inventory items.
 RegisterCommand('walletreset',function()
     TriggerEvent('olu_wallet:studio:reset')
@@ -456,15 +459,15 @@ end,false)
 RegisterCommand('walletfit',function(_,args)
     if GetConvarInt('olu_wallet_fit',0)~=1 or not (args and M.aliases[args[1]]) then return end
     local n=math.tointeger(tonumber(args[2]) or 0);if not n or n<1 then return end
-    local it=exports.ox_inventory:GetPlayerItems()[n];if not it or not WalletAtelier.items[it.name] then return note(WalletL('select_a_wallet_slot_in_your_inventory')) end
+    local it=WalletClientItems:GetPlayerItems()[n];if not it or not WalletAtelier.items[it.name] then return note(WalletL('select_a_wallet_slot_in_your_inventory')) end
     local docs={};for k,e in pairs((it.metadata or {}).oluDocuments or {}) do
         if (k=='state' or k=='social' or k=='driver') and type(e.record)=='table' then docs[k]=table.clone(e.record) end
     end
-    start(args[1],nil,nil,nil,{docs=docs,cash=exports.ox_inventory:Search('count','money') or 0,loose={}})
+    start(args[1],nil,nil,nil,{docs=docs,cash=WalletClientItems:Search('count','money') or 0,loose={}})
 end,false)
-exports('useDocument',function(data)
+exports('useDocument',function(data) if not WalletProviders.inventory then return end;
     if active then return note(WalletL('close_your_wallet_before_using_a_loose_document')) end
-    exports.ox_inventory:useItem(data) -- ox validates the use and emits its server-side usedItem event
+    WalletClientItems:useItem(data) -- ox validates the use and emits its server-side usedItem event
 end)
 AddEventHandler('QBCore:Client:OnPlayerUnload',function() if active then clean(active) end end);RegisterNetEvent('esx:onPlayerLogout',function() if active then clean(active) end end)
 AddEventHandler('onResourceStop',function(r) if r==GetCurrentResourceName() and active then clean(active) end end)

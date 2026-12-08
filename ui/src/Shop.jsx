@@ -46,7 +46,7 @@ export function Shop({ data: m }) {
     }
   }
   return (
-    <main style={route === "talk" ? { maxWidth: 580 } : undefined}>
+    <main className={route === "talk" ? "dialogue" : "shop"}>
       <header>
         <h1>{m.title || "Marlow"}</h1>
         <button
@@ -59,26 +59,34 @@ export function Shop({ data: m }) {
         </button>
       </header>
       {route === "talk" ? (
-        <div className="paths">
-          <button className="path" onClick={() => nav("buy")}>
-            <b>{t("Shop wallets", "购买钱包")}</b>
-            <span>
-              {m.order.length} {t("styles", "款")}
-            </span>
-          </button>
-          <button
-            className="path"
-            disabled={!m.owned.length}
-            onClick={() => nav("edit")}
-          >
-            <b>{t("Customize", "定制钱包")}</b>
-            <span>
-              {m.owned.length
-                ? t("Choose from your inventory", "选择随身钱包")
-                : t("Bring a wallet", "请携带钱包")}
-            </span>
-          </button>
-        </div>
+        <>
+          <p className="spoken">
+            {t(
+              "Looking for a new wallet, or shall we work on yours?",
+              "想挑个新钱包，还是让我给你手上的这只换个模样？",
+            )}
+          </p>
+          <div className="paths">
+            <button className="path" onClick={() => nav("buy")}>
+              <b>{t("Show me the collection.", "我想看看钱包。")}</b>
+              <span>
+                {m.order.length} {t("styles", "款")}
+              </span>
+            </button>
+            <button
+              className="path"
+              disabled={!m.owned.length}
+              onClick={() => nav("edit")}
+            >
+              <b>{t("Let’s customize mine.", "我想改一下自己的钱包。")}</b>
+              <span>
+                {m.owned.length
+                  ? t("Choose from your inventory", "选择随身钱包")
+                  : t("Bring a wallet", "请携带钱包")}
+              </span>
+            </button>
+          </div>
+        </>
       ) : (
         <>
           <div className="sale">

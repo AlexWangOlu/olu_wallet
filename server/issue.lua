@@ -7,7 +7,7 @@ local function commit(a,actor,office)
     local kind=C.kinds[a.kind];if not kind then return no(WalletL('unsupported_document_type')) end
     local p=WalletIdentity(a.target);if not p or p.citizenid~=a.cid then return no(WalletL('holder_left_or_changed_character')) end
     local photo=a.kind~='social' and GetResourceKvpString('studio:latest:'..p.citizenid)
-    local ox=exports.ox_inventory
+    local ox=WalletItems
     local record=WalletRecord(a.target,a.kind,{issued=os.date('!%Y-%m-%d'),status='ACTIVE'})
     if not record then return no(WalletL('character_record_unavailable')) end
     local seq=db.sequence+1;local serial='WS'..seq

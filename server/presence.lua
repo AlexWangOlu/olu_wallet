@@ -1,6 +1,6 @@
 -- Only a small presence revision is replicated. A viewer entering scope fetches an authorised
 -- cosmetic snapshot (no item metadata, character records, documents, cash or action tickets).
-local live,serial,throttle={},0,{};local key='olu:walletView';local ox=exports.ox_inventory
+local live,serial,throttle={},0,{};local key='olu:walletView';local ox=WalletItems
 local function clear(src)
     local s=live[src];live[src]=nil;if GetPlayerName(src) then Player(src).state:set(key,false,true);if s and s.stowing then Player(src).state:set('olu:walletStow',false,true) end end
 end

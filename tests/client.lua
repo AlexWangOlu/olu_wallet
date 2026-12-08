@@ -57,10 +57,12 @@ function GetConvarInt(name)return 0 end
 function RegisterCommand(n,f)commands[n]=f end
 function AddEventHandler(n,f)hooks[n]=f end
 RegisterNetEvent=AddEventHandler
+WalletProviders={inventory=true}
 exports=setmetatable({ox_inventory={useItem=function(_,data,f)f(data)end}},{__call=function(_,n,f)api[n]=f end})
 for _,n in ipairs({'IsPedInAnyVehicle','IsPedFalling','IsPedSwimming','IsPedCuffed','IsPedRagdoll','IsPauseMenuActive'})do _G[n]=function()return false end end
 for _,n in ipairs({'IsModelInCdimage','IsModelValid','HasModelLoaded','HasAnimDictLoaded','IsEntityPlayingAnim'})do _G[n]=function()return true end end
 for _,n in ipairs({'SetEntityCollision','SetEntityHasGravity','SetEntityAsMissionEntity','RequestModel','RequestAnimDict','RemoveAnimDict','SetModelAsNoLongerNeeded','DisablePlayerFiring','DisableControlAction','StopAnimTask','TaskPlayAnim','BeginTextCommandThefeedPost','EndTextCommandThefeedPostTicker','AddTextComponentSubstringPlayerName','BeginTextCommandDisplayHelp','EndTextCommandDisplayHelp'})do _G[n]=function()end end
+WalletClientItems=exports.ox_inventory
 WalletFlow={version=0,read=function(s)s.refreshAt=9999999;s.version=0;return {docs={},cash=50} end,paint=function()end,visible=function()return true end}
 WalletDocs={open=function()end,close=function()end,kind=function()end,label=function()end}
 function GetModelDimensions()return vector3(-.04,-.03,0),vector3(.04,.03,.001) end

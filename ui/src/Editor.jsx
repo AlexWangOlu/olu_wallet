@@ -1,9 +1,10 @@
+import { StudioStock, Leather } from "./StudioStock.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { send, tr } from "./api.js";
 import { Scene } from "./scene.js";
 import { recover, packed } from "./finish.js";
 import { LetterPlate } from "./LetterPlate.jsx";
-export function Editor({ data: m, advanced }) {
+export function Editor({ data: m }) {
   const t = (a, b) => tr(m, a, b),
     style = { ...m.style, key: m.kind };
   const [f] = useState(() => {
@@ -36,8 +37,12 @@ export function Editor({ data: m, advanced }) {
     confirm = useRef();
   const b = f.layers[idx],
     types = [
+      ["color", t("Leather", "配色")],
       ["stick", t("Stickers", "贴纸")],
       ["text", t("Lettering", "刻字")],
+      ...(Object.keys(m.charms || {}).length
+        ? [["charm", t("Charms", "挂饰")]]
+        : []),
       ["finish", t("Preview", "预览")],
     ],
     names = m.street || [],
@@ -64,6 +69,7 @@ export function Editor({ data: m, advanced }) {
     end();
     if (!stack.length) return;
     other.push(serial());
+    delete f.charm;
     Object.assign(f, JSON.parse(stack.pop()));
     f.layers.forEach(recover);
     select(-1);
@@ -93,6 +99,29 @@ export function Editor({ data: m, advanced }) {
       flipState(false);
     }
     if (ok) Scene.home();
+  }
+  function restore() {
+    begin();
+    Object.assign(f, {
+      outer: style.color,
+      inner: style.lining,
+      text: "",
+      font: "serif",
+      ink: "blind",
+      x: 50,
+      y: 72,
+      size: 10,
+      stickers: [],
+      layers: [],
+    });
+    delete f.charm;
+    select(-1);
+    arm(null);
+    Scene.layers();
+    Scene.refresh();
+    end();
+    refresh();
+    note(t("Original finish restored.", "已恢复原款，可撤销。"));
   }
   function close() {
     if (lock.current) return;
@@ -132,6 +161,8 @@ export function Editor({ data: m, advanced }) {
     let live = true;
     Scene.open(host.current, m.kind, f, null, note, {
       changed: () => watch.current(),
+      fittingBase: m.fittingBase,
+      socket: m.socket,
     })
       .then(() => {
         if (live) {
@@ -143,8 +174,8 @@ export function Editor({ data: m, advanced }) {
         if (live)
           note(
             t(
-              "3D unavailable. Open more tools for the flat editor.",
-              "立体视图未载入，可使用更多工具。",
+              "3D unavailable. Lettering is still available.",
+              "立体视图未载入，仍可调整刻字。",
             ),
           );
       });
@@ -171,13 +202,26 @@ export function Editor({ data: m, advanced }) {
       note(t("Remove a layer first.", "已有六层，请先移除一层。"));
       return;
     }
+    if (
+      id?.id === "bitmap" &&
+      f.layers.filter((b) => b.id === "bitmap").length >= 2
+    ) {
+      note(t("Two custom images per wallet.", "每个钱包最多两张自制图案。"));
+      return;
+    }
     arm(id);
     spin(false);
     note(t("Tap a panel to place the sticker.", "点选包面，放置贴纸。"));
   }
   function place(id, h) {
     if (!h || !id || f.layers.length >= 6) return;
-    const v = { id, size: 23, angle: 0, part: h.part, pose: h.pose };
+    const v = {
+      ...(typeof id === "string" ? { id } : id),
+      size: 23,
+      angle: 0,
+      part: h.part,
+      pose: h.pose,
+    };
     if (!Scene.stamp(v, f.layers.length)) {
       note(t("Choose a wider panel.", "请选择较宽的包面。"));
       return;
@@ -330,12 +374,6 @@ export function Editor({ data: m, advanced }) {
       <header>
         <h1>{t("Wallet atelier", "钱包定制")}</h1>
         <div className="headingActions">
-          <button
-            className="chip"
-            onClick={() => advanced({ ...m, finish: packed(f) })}
-          >
-            {t("More tools", "更多工具")}
-          </button>
           <button
             className="chip"
             aria-label={t("Close", "关闭")}
@@ -508,23 +546,59 @@ export function Editor({ data: m, advanced }) {
           </div>
         </section>
         <aside>
-          {step === "stick" ? (
+          {step === "color" ? (
+            <Leather f={f} m={m} t={t} single={single} />
+          ) : step === "charm" ? (
+            <section className="card">
+              <h2>{t("Charms", "挂饰")}</h2>
+              <div className="charm-grid">
+                {[
+                  ["", { label: t("None", "不佩戴") }],
+                  ...Object.entries(m.charms || {}),
+                ].map(([k, v]) => (
+                  <button
+                    key={k}
+                    aria-pressed={(f.charm || "") === k}
+                    onClick={() => single({ charm: k || undefined })}
+                  >
+                    {k && (
+                      <img
+                        src={m.fittingBase + "swatch_" + k + ".png"}
+                        alt=""
+                      />
+                    )}
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : step === "stick" ? (
             <>
               <section className="card">
                 <div className="block-head">
                   <h2>{t("Sticker library", "贴纸库")}</h2>
                 </div>
                 <div id="filters">
-                  {["", ...new Set(names.map((n) => n.group))].map((g) => (
-                    <button
-                      key={g}
-                      aria-pressed={group === g}
-                      onClick={() => filter(g)}
-                    >
-                      {g || t("All", "全部")}
-                    </button>
-                  ))}
+                  {["", ...new Set(names.map((n) => n.group)), "@custom"].map(
+                    (g) => (
+                      <button
+                        key={g}
+                        aria-pressed={group === g}
+                        onClick={() => {
+                          arm(null);
+                          filter(g);
+                        }}
+                      >
+                        {g === "@custom"
+                          ? t("Create", "自制")
+                          : g || t("All", "全部")}
+                      </button>
+                    ),
+                  )}
                 </div>
+                {group === "@custom" && (
+                  <StudioStock t={t} choose={choose} notice={note} />
+                )}
                 <div id="tray">
                   {names
                     .filter((n) => !group || n.group === group)
@@ -659,6 +733,9 @@ export function Editor({ data: m, advanced }) {
                 <button onClick={() => nav("text")}>{t("Edit", "修改")}</button>
               </div>
               <strong id="proofWords">{f.text || "—"}</strong>
+              <button className="chip" onClick={restore}>
+                {t("Restore original finish", "恢复原款")}
+              </button>
             </section>
           )}
         </aside>
@@ -682,11 +759,21 @@ export function Editor({ data: m, advanced }) {
           ) : (
             <button
               className="primary"
-              onClick={() => nav(step === "stick" ? "text" : "finish")}
+              onClick={() =>
+                nav(
+                  step === "color"
+                    ? "stick"
+                    : step === "stick"
+                      ? "text"
+                      : "finish",
+                )
+              }
             >
-              {step === "stick"
-                ? t("Next: lettering", "下一步：刻字")
-                : t("Preview finish", "预览效果")}
+              {step === "color"
+                ? t("Choose stickers", "选择贴纸")
+                : step === "stick"
+                  ? t("Next: lettering", "下一步：刻字")
+                  : t("Preview finish", "预览效果")}
             </button>
           )}
         </div>

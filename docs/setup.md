@@ -2,10 +2,10 @@
 
 # Installation
 
-Choose your [framework and inventory setup](frameworks.md), then start with OneSync, `ox_inventory`, `ox_target` and `ox_lib`. Keep its existing framework/database startup order. The FXServer `yarn` resource installs the two pinned, server-side image codecs on first start; no NUI build step is needed.
+Choose your [framework and inventory setup](frameworks.md), then enable OneSync. Start any framework or ox providers you intend to use **before** the wallet. An empty server does not need an inventory, target, database or UI library for the wallet itself. The FXServer `yarn` resource installs the two pinned, server-side image codecs on first start; no NUI build step is needed.
 
 1. Extract the release so the manifest is at `resources/[local]/olu_wallet/fxmanifest.lua`. Keep the folder name **olu_wallet**: inventory exports and some NUI callbacks use it literally.
-2. Merge the entries from [install/items.lua](../install/items.lua) into `ox_inventory/data/items.lua`. **Do not replace the inventory file.** For existing `id_card` and `driver_license` entries, preserve your label, image and other metadata settings; choose a single use handler. The wallet reader uses `client.export = 'olu_wallet.useDocument'`, `stack = false` and `consume = 0`. Prices debit the framework bank account (physical cash on standalone); giving/dropping cash uses the inventory item `money`.
+2. **Only when using ox_inventory:** merge the entries from [install/items.lua](../install/items.lua) into `ox_inventory/data/items.lua`. **Do not replace the inventory file.** For existing `id_card` and `driver_license` entries, preserve your label, image and other metadata settings; choose a single use handler. The wallet reader uses `client.export = 'olu_wallet.useDocument'`, `stack = false` and `consume = 0`. Prices debit the framework bank account (physical cash on standalone); giving/dropping cash uses the inventory item `money`.
 3. Add the following **after** your existing dependency setup and before starting the wallet. Restart the server after changing inventory definitions.
 
 ```cfg
@@ -18,7 +18,7 @@ ensure olu_wallet
 ```
 
 4. With the ACE assigned, open `/walletadmin`. Stand where the registrar should face, create a registry office, and choose its blip. New installations have no document office until you place one. The boutique starts at `-709.24, -151.37, 37.42` and can also be moved, renamed or paused in this panel.
-5. Target the boutique clerk and purchase a wallet. Alternatively give yourself `olu_saddle_wallet` using your usual inventory administration tools. `/walletpreview saddle` previews the rig without granting inventory or access to its contents.
+5. Target the boutique clerk (or press **E** nearby without ox_target) and purchase a wallet. Alternatively give yourself `olu_saddle_wallet` using your usual inventory administration tools. In built-in mode use `walletgrant <serverId> olu_saddle_wallet 1` from the server console, then `/wallet` in game. `/walletpreview saddle` previews the rig without granting inventory or access to its contents.
 
 | Item suffix (`olu_<suffix>_wallet`) | Shop name |
 |---|---|

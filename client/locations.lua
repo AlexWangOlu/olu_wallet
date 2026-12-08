@@ -4,7 +4,7 @@ local function leave(p)
     p.serial=(p.serial or 0)+1
     if p.actor then
         WalletStudioPanel.stationClosed(p.station)
-        if GetResourceState('ox_target')=='started' then exports.ox_target:removeLocalEntity(p.actor,optionName) end
+        if not WalletProviders.target or GetResourceState('ox_target')=='started' then WalletTarget:removeLocalEntity(p.actor,optionName) end
         if DoesEntityExist(p.actor) then DeleteEntity(p.actor) end;p.actor=nil
     end
 end
@@ -16,7 +16,7 @@ local function enter(p)
         if serial==p.serial then
             local ped=CreatePed(4,model,p.coords.x,p.coords.y,p.coords.z-1.,p.heading,false,false)
             if ped~=0 then p.actor=ped;SetEntityAsMissionEntity(ped,true,true);FreezeEntityPosition(ped,true);SetEntityInvincible(ped,true);SetBlockingOfNonTemporaryEvents(ped,true)
-                exports.ox_target:addLocalEntity(ped,{{name=optionName,icon='fa-solid fa-comments',label=WalletL('speak_to_the_registrar'),distance=2.3,
+                WalletTarget:addLocalEntity(ped,{{name=optionName,icon='fa-solid fa-comments',label=WalletL('speak_to_the_registrar'),distance=2.3,
                     canInteract=function()return not WalletStudioPanel.busy() and not LocalPlayer.state.invOpen end,
                     onSelect=function() CreateThread(function() WalletStudioPanel.talk(p) end) end}})
             end

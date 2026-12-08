@@ -16,7 +16,7 @@ The full booth path photographs the framed pose; an ordinary headshot does **not
 
 ## Document inspection
 
-**Default:** the wallet opens a local `ox_lib` reader for a server-verified inventory item or packed document. No BL code, card stock, props or animations are distributed here.
+**Default:** the wallet opens a local reader (ox_lib context when selected, otherwise the included NUI) for a server-verified inventory item or packed document. No BL code, card stock, props or animations are distributed here.
 
 **Already running BL?** Install [bl_idcard](https://github.com/Byte-Labs-Studio/bl_idcard/releases) separately, following its own instructions. For stock BL items, set `set olu_wallet:looseReader 0` and keep BL's normal item-use handler if you want it to own loose-card use. Do not register two readers for the same item. BL-issued metadata and wallet-issued registry records are different formats.
 

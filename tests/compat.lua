@@ -15,6 +15,7 @@ local xp={getIdentifier=function()return 'char2:license:test' end,get=function(k
 exports={qbx_core={GetPlayer=function()return p end},['qb-core']={GetCoreObject=function()return {Functions={GetPlayer=function()return p end}}end},
  es_extended={getSharedObject=function()return {GetPlayerFromId=function()return xp end}end},ox_inventory={GetInventory=function()return {owner='license:test',player={name='Player'}}end,
  RemoveItem=function(_,_,item,n)assert(item=='money');if bank<n then return false end;bank=bank-n;return true end,AddItem=function(_,_,item,n)assert(item=='money');bank=bank+n;return true end}}
+WalletProviders={inventory=true};WalletItems=exports.ox_inventory
 for _,row in ipairs({{'qbox',{qbx_core='started',['qb-core']='started'}},{'qb',{['qb-core']='started'}},{'esx',{es_extended='started'}},{'standalone',{}}}) do
  local f=boot('auto',row[2]);assert(f.name==row[1]);assert(WalletIdentity(5).citizenid)
  assert(not f.debit(5,'bank',501) and bank==500);assert(f.debit(5,'bank',150) and bank==350);assert(f.credit(5,'bank',150) and bank==500)
