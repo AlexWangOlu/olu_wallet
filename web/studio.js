@@ -1,14 +1,14 @@
 'use strict';
 const $ = (id) => document.getElementById(id),
-  kinds = { state: 'State ID', driver: 'Driver license', social: 'Social Security card' },
-  tabs = { desk: 'Overview', stations: 'Locations', journal: 'Activity' };
+  kinds = { get state(){return WalletUI.text('ui_studio_1')}, get driver(){return WalletUI.text('ui_studio_2')}, get social(){return WalletUI.text('ui_studio_3')} },
+  tabs = { get desk(){return WalletUI.text('ui_studio_4')}, get stations(){return WalletUI.text('ui_studio_5')}, get journal(){return WalletUI.text('ui_studio_6')} };
 const enc = (s) =>
   String(s ?? '').replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
 const stamp = (t) =>
-  new Date(t * 1000).toLocaleString('en-US', {
+  new Date(t * 1000).toLocaleString(document.documentElement.lang, {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
@@ -31,7 +31,7 @@ async function call(route, body = {}) {
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });
-    if (!r.ok) throw Error('Service unavailable.');
+    if (!r.ok) throw Error(WalletUI.text('ui_studio_7'));
     return await r.json();
   } finally {
     clearTimeout(timer);
@@ -80,12 +80,12 @@ async function admin(a) {
     const r = await call('studioAdmin', { revision: db.revision, ...a });
     if (epoch !== ticket) return;
     if (!r?.ok) {
-      toast(r?.error || 'Action incomplete.');
+      toast(r?.error || WalletUI.text('ui_studio_8'));
       return;
     }
     db = r;
     renderStudio(db, tab);
-    if (a.op !== 'read') toast('Completed');
+    if (a.op !== 'read') toast(WalletUI.text('ui_studio_9'));
   } finally {
     if (epoch === ticket) busy = false;
   }
@@ -114,14 +114,15 @@ async function action(a, key) {
   if (a==='issue') {
     const p=Array.from(db.players||[]).find(p=>p.id===Number($('who').value)),kind=$('kind').value;
     if (!p) return;
-    if (await ask('Confirm issue', `${p.name} · ${kinds[kind]}`))
+    if (await ask(WalletUI.text('ui_studio_10'), `${p.name} · ${kinds[kind]}`))
       return admin({ op: 'issue', cid: p.cid, target: p.id, kind });
     return;
   }
+  if(a==='createPress'){const name=await ask(WalletUI.text('ui_studio_11'),WalletUI.text('ui_studio_12'),'');if(name)return admin({op:'create',role:'press',name});return;}
   if (a === 'create' || a === 'rename') {
     const name = await ask(
-      a === 'create' ? 'Add office' : 'Rename office',
-      a === 'create' ? 'Set the registrar to your position and heading.' : 'Enter a new location name.',
+      a === 'create' ? WalletUI.text('ui_studio_13') : WalletUI.text('ui_studio_14'),
+      a === 'create' ? WalletUI.text('ui_studio_15') : WalletUI.text('ui_studio_16'),
       st?.name || '',
     );
     if (name) return admin({ op: a, station: key, name });
@@ -130,12 +131,12 @@ async function action(a, key) {
   if (st && ['move', 'toggle', 'delete'].includes(a)) {
     const verb =
       a === 'move'
-        ? 'Move here'
+        ? WalletUI.text('ui_studio_17')
         : a === 'toggle'
           ? st.active
-            ? 'Pause service'
-            : 'Resume service'
-          : 'Remove office';
+            ? WalletUI.text('ui_studio_18')
+            : WalletUI.text('ui_studio_19')
+          : WalletUI.text('ui_studio_20');
     if (await ask(verb, st.name)) return admin({ op: a, station: key });
   }
 }
@@ -152,7 +153,7 @@ document.addEventListener('click', (e) => {
     renderStudio(db, tab);
   }
   if (b.dataset.act)
-    action(b.dataset.act, b.dataset.key).catch(() => toast('Service unavailable, try again.'));
+    action(b.dataset.act, b.dataset.key).catch(() => toast(WalletUI.text('ui_studio_21')));
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && mode && !document.querySelector('dialog[open]')) {
@@ -160,8 +161,12 @@ document.addEventListener('keydown', (e) => {
     call('studioClose').catch(() => {});
   }
 });
-window.addEventListener('message', ({ data }) => {
+let studioMessage=0;
+window.addEventListener('message', async ({ data }) => {
   if (!['admin','dialogue','live','proof','exposing','developing','close'].includes(data?.studio)) return;
+  const ticket=++studioMessage;
+  if(data.studio!=='close'){await WalletUI.language(data.lang||document.documentElement.lang);if(ticket!==studioMessage)return;WalletUI.labels();}
+
   close();
   mode = data.studio;
   if (mode === 'admin') {

@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="reader.css" />
+    <title>SA / Field terminal</title>
+  </head>
+  <body>
+    <main id="unit">
+      <div class="cap"><i></i><b></b><i></i></div>
+      <section id="lcd">
+        <header>
+          <span>SA · CIVIL INDEX</span><strong>▰ 100%</strong><time></time>
+        </header>
+        <div class="identity"><div class="ledger" id="ledger"></div><img id="photo" alt="" hidden></div>
+        <div class="indicators">
+          <div id="link">▾<b>LINK</b></div>
+          <div id="match">–<b>REG</b></div>
+          <label id="ageLabel">AGE</label><output id="age">—</output>
+        </div>
+        <div id="band" role="status"></div>
+        <div class="modes">
+          <button data-act="aim"></button><button data-act="inventory"></button>
+        </div>
+        <div id="list"></div>
+        <footer>
+          <button data-act="clear"></button
+          ><button data-act="scan"><i class="bars"></i></button
+          ><button data-act="exit"></button>
+        </footer>
+      </section>
+      <div id="keys" aria-hidden="true"></div>
+    </main>
+    <script src="wallet-language.js"></script><script src="reader.js"></script>
+  </body>
+</html>

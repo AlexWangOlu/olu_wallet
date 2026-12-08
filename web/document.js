@@ -1,10 +1,12 @@
+const params=new URLSearchParams(location.search);
 // Layout coordinates are independent of the runtime texture resolution.
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
 const kind=new URLSearchParams(location.search).get('kind')||'driver';
 let data={},photo=null,txd='',last='';
 const ink='#181819',blue=kind==='state'?'#194b48':'#152f65',red='#922820';
 function text(value,x,y,size,color=ink,max=640,font='Arial',weight='normal'){
- g.font=`${weight} ${size}px ${font}`;g.fillStyle=color;g.fillText(String(value||'—'),x,y,max);
+ const mark=data.impressions?.[`${x}:${y}`];g.save();if(mark){if(mark.transpose&&typeof value==='string')value=value.replace(/(.)(.)$/, '$2$1');g.translate(x+mark.x,y+mark.y);g.transform(1,0,mark.skew,1,0,0);x=y=0;size*=mark.size;if(mark.heavy)weight='bold';if(mark.serif)font='Georgia'}
+ g.font=`${weight} ${size}px ${font}`;g.fillStyle=color;g.fillText(String(value||'—'),x,y,max);g.restore();
 }
 function field(key,value,x,y,valueX,width,sz=20,color=ink){text(key,x,y,15,blue,valueX-x-3,'Arial','bold');text(value,valueX,y,sz,color,width)}
 function date(v){return (v||'').replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$2/$3/$1')}
@@ -41,12 +43,13 @@ function social(){
  g.strokeStyle='#252e48';g.lineWidth=1.4;g.beginPath();g.moveTo(115,357);g.lineTo(583,357);g.stroke();
  text('SIGNATURE    ·    SAN ANDREAS RP',349,377,13,'#182b51',399,'Georgia','bold');g.textAlign='left';
 }
-function render(){g.setTransform(canvas.width/699,0,0,canvas.height/438,0,0);g.textAlign='left';g.fillStyle='#f3f1ea';g.fillRect(0,0,699,438);g.fillStyle=kind==='social'?'#21364c':'#382e2a';g.fillRect(0,0,699,64);text('SAN ANDREAS   /   '+({social:'SOCIAL REGISTER',driver:'DRIVER LICENSE',state:'RESIDENT IDENTIFICATION'}[kind]),24,40,23,'#fff',650,'Georgia','bold');g.fillStyle='#aa845a';g.fillRect(0,64,699,4);if(kind==='social')social();else licence()}
+function render(){if(data.side==='back'||params.get('side')==='back'){drawReverse(g,kind,data,WalletUI.text);return}g.setTransform(canvas.width/699,0,0,canvas.height/438,0,0);g.textAlign='left';g.fillStyle='#f3f1ea';g.fillRect(0,0,699,438);g.fillStyle=kind==='social'?'#21364c':'#382e2a';g.fillRect(0,0,699,64);text('SAN ANDREAS   /   '+({social:'SOCIAL REGISTER',driver:'DRIVER LICENSE',state:'RESIDENT IDENTIFICATION'}[kind]),24,40,23,'#fff',650,'Georgia','bold');g.fillStyle='#aa845a';g.fillRect(0,64,699,4);if(kind==='social')social();else licence()}
 
-window.addEventListener('message',({data:m})=>{if(!m||m.kind!==kind)return;const key=JSON.stringify(m);if(key!==last){last=key;data=m;render()}const src=kind!=='social' && /^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(m.portrait||'') ? m.portrait : /^\w+$/.test(m.txd||'') ? `https://nui-img/${m.txd}/${m.txd}` : '';
+window.addEventListener('message',({data:m})=>{if(!m||m.kind!==kind)return;const key=JSON.stringify(m);if(key!==last){last=key;data=m;WalletUI.language(m.lang||params.get("lang")||"en").then(render);render()}const src=kind!=='social' && /^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(m.portrait||'') ? m.portrait : /^\w+$/.test(m.txd||'') ? `https://nui-img/${m.txd}/${m.txd}` : '';
  if(src===txd)return;txd=src;photo=null;render();if(!src)return;
  const img=new Image();img.onload=()=>{if(src===txd){photo=img;render()}};img.onerror=()=>{if(src===txd)txd=''};img.src=src});render();
 
-if(new URLSearchParams(location.search).get('surface')==='wallet'){
- fetch(`https://olu_wallet/walletFaceReady`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind})}).catch(()=>{});
+WalletUI.language(params.get('lang')||'en').then(render);
+if(params.get('surface')==='wallet'){
+ fetch(`https://olu_wallet/walletFaceReady`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,side:params.get("side")})}).catch(()=>{});
 }

@@ -8,7 +8,7 @@ local I = {}
 WalletItems = I
 local docs = { id_card = true, driver_license = true, social_security_card = true }
 local function allowed(n)
-    return n == "money" or docs[n] or WalletAtelier.items[n]
+    return n == "money" or n == WalletCredentialDesk.reader or docs[n] or WalletAtelier.items[n]
 end
 local function owner(src)
     if WalletFramework.name == "standalone" then

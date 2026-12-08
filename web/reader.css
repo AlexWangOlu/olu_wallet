@@ -1,0 +1,282 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+body {
+  font:
+    14px Arial,
+    "Microsoft Yahei",
+    sans-serif;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: #141a17;
+}
+#unit {
+  width: min(98vw, 51vh);
+  height: 97vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-radius: 11% 11% 15% 15% / 5% 5% 8% 8%;
+  border: 3px solid #282a2a;
+  background: linear-gradient(
+    95deg,
+    #141617,
+    #434547 4%,
+    #27292b 9%,
+    #282a2d 90%,
+    #101112 96%
+  );
+  box-shadow:
+    inset 0 0 0 2px #545656,
+    inset 0 0 0 5px #1e2021,
+    0 5px 7px #0006;
+  padding: 2% 4% 4%;
+}
+.cap {
+  height: 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.cap b,
+.cap i {
+  height: 16%;
+  width: 24%;
+  background: repeating-linear-gradient(90deg, #080a0b 0 2px, #414447 2px 3px);
+  border-radius: 4px;
+  box-shadow: 0 1px #777;
+}
+.cap i {
+  width: 9%;
+  height: 12%;
+}
+#lcd {
+  container-type: inline-size;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #f3f4e9;
+  border: 5px solid #101214;
+  box-shadow:
+    0 1px #6a6d6e,
+    inset 0 0 3px #707467;
+  font-family: Arial, "Microsoft Yahei", sans-serif;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #e9c453;
+  color: #292419;
+  font: bold 3.5cqw Arial;
+  padding: 1.5% 2%;
+  border-bottom: 1px solid #857843;
+}
+.ledger {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  min-height: 0;
+}
+.line {
+  display: flex;
+  align-items: center;
+  padding: 0 2%;
+  border-bottom: 1px solid #aeb2a6;
+  font-size: 4.3cqw;
+  gap: 3%;
+  overflow: hidden;
+}
+.line small,
+label {
+  font-size: 3.3cqw;
+  font-weight: bold;
+  color: #474b44;
+}
+.line b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.line:first-child b {
+  font-size: 5.1cqw;
+  font-weight: bold;
+}
+.indicators {
+  display: flex;
+  gap: 2%;
+  align-items: center;
+  padding: 2%;
+}
+.indicators div {
+  width: 22%;
+  background: #68736d;
+  color: white;
+  line-height: 0.8;
+  font: bold 6cqw Arial;
+  text-align: center;
+  padding: 2% 0;
+}
+.indicators div b {
+  font-size: 4cqw;
+  display: block;
+}
+.indicators #link {
+  background: #49743c;
+}
+.indicators .yes {
+  background: #387340;
+}
+.indicators .no {
+  background: #9d3b2e;
+}
+output {
+  font:
+    normal 12cqw "Arial Narrow",
+    Arial;
+  margin-left: auto;
+}
+#band {
+  background: #e6cf4e;
+  text-align: center;
+  font: bold 4cqw Arial;
+  padding: 2%;
+  border-block: 1px solid #a29538;
+}
+button,
+select {
+  font:
+    bold 3.8cqw Arial,
+    "Microsoft Yahei",
+    sans-serif;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  border-right: 1px solid #90958b;
+  background: linear-gradient(#f9f9ef, #dce0d5);
+  border-bottom: 1px solid #9da199;
+  padding: 2% 1%;
+}
+button:active,
+button[aria-pressed="true"] {
+  background: #bcc7bb;
+  box-shadow: inset 1px 1px 2px #747c70;
+}
+.modes,
+footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.modes {
+  min-height: 9%;
+}
+#list {
+  padding: 2%;
+  min-height: 9%;
+  display: grid;
+  align-content: center;
+  font: 3.8cqw Arial;
+  color: #485048;
+}
+select {
+  width: 100%;
+  background: #fffef5;
+}
+.bars {
+  display: inline-block;
+  width: 33%;
+  height: 4cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    #1e201e 0 1px,
+    #fff 1px 3px,
+    #1e201e 3px 5px,
+    #fff 5px 6px
+  );
+  border: 2px solid #f8f7e9;
+}
+footer {
+  grid-template-columns: 1fr 1.5fr 1fr;
+  height: 11%;
+}
+footer button:nth-child(2) {
+  background: #aa4039;
+}
+#keys {
+  height: 25%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 2px;
+  padding: 4% 2% 1%;
+  transform: perspective(250px) rotateX(-7deg);
+}
+#keys span {
+  background: linear-gradient(#303233, #18191a);
+  border: 1px solid #555;
+  border-radius: 3px;
+  text-align: center;
+  align-content: center;
+  color: #e1e0d8;
+  font: bold clamp(8px, 1.6vh, 16px) Arial;
+  box-shadow: 0 1px 1px #080909;
+}
+#keys span:nth-child(3) {
+  color: #92bbe8;
+  background: linear-gradient(#356ca1, #265486);
+  clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+}
+.surface #unit {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.surface .cap,
+.surface #keys {
+  display: none;
+}
+.surface #lcd {
+  border: 0;
+}
+
+.line .split {
+  margin-left: auto;
+}
+.line b {
+  min-width: 0;
+}
+
+.identity{display:flex;flex:1;min-height:0}.identity .ledger{min-width:0}.identity img:not([hidden]){width:26%;object-fit:contain;align-self:flex-start;margin:2% 1%;border:1px solid #979c8f}.surface button{pointer-events:auto}
+.surface .line{font-size:4.7cqw}.surface .line small{font-size:3.8cqw}.surface #list{font-size:4.2cqw;color:#202721}.surface button{font-size:4.4cqw}
+
+/* Matte LCD: high contrast without a white backlight halo in night scenes. */
+.surface #lcd{background:#c6cbc1;color:#101915;text-shadow:none}
+.surface header{letter-spacing:.035em;background:#cbaa55}
+.surface .line{font-size:5.1cqw;gap:2%;border-color:#929d94}
+.surface .line b{font-weight:650}.surface .line:first-child b{font-size:5.6cqw}
+.surface .line small{color:#253129;font-size:3.9cqw}
+.surface .identity img:not([hidden]){width:24%;margin:2% 2% 0 0}
+.surface #band{background:#c3b15a;font-size:4.8cqw}
+.surface .modes button,.surface footer button{background:#aeb7ac;color:#18261d}
+.surface .modes button[aria-pressed="true"]{background:#35473f;color:#e8ebdd;box-shadow:none}
+.surface footer [data-act=scan]{background:#8c4035;color:#f3dfc8;font-size:5cqw;letter-spacing:.08em}
+.surface #lcd[data-status="idle"] .identity{background:#25342f;color:#e8ecdb;border-bottom:1px solid #101c15}
+.surface #lcd[data-status="idle"] #ledger{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw}
+.surface #lcd[data-status="idle"] .identity .line,.surface #lcd[data-status="idle"] .indicators{display:none}
+.surface #lcd[data-status="idle"] #ledger::before{content:attr(data-prompt);font-weight:700;font-size:7cqw;border-left:2px solid #c6b466;border-right:2px solid #c6b466;padding:3% 7%}
+.surface #lcd[data-status="idle"] #ledger::after{content:attr(data-detail);font-size:4.5cqw;color:#c6d0be}

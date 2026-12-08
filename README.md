@@ -39,6 +39,7 @@ At the boutique, choose the outer leather and lining separately. Position a stic
 | [Choose a portrait or card reader](docs/integrations.md) | Native headshots, `MugShotBase64`, `uz_MugShot` and the optional `bl_idcard` adapter. No external reader is required. |
 | [Measure client cost](docs/setup.md#checking-client-cost) | A repeatable `resmon` comparison and stationary-pose regression figures. |
 | [Resource map](docs/setup.md#resource-map) | Where the FiveM scripts, shared catalogue, interface and streamed models live. |
+| [Changelog](CHANGELOG.md) | Field reader, credential vendors, two-sided cards and upgrade notes. |
 | [Asset notices](NOTICE.md) | Third-party licenses and individual sticker credits. |
 
 **Frameworks:** [Auto selection and setup](docs/frameworks.md). **Runtime:** OneSync + FXServer `yarn`. Inventory, targeting and utility providers are independently optional. The browser showroom runs separately; its page and films are not loaded by the game.

@@ -1,3 +1,4 @@
+WalletPresentation={read=function()end}
 -- Run from the resource root: lua5.4 tests/inspect.lua
 local mode,started,answer='builtin',false,nil
 local notified,shown=0,0

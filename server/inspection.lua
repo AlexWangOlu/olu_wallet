@@ -7,6 +7,7 @@ function WalletInspect.open(src,name,address)
         local ok,accepted=pcall(function()return exports.bl_idcard:inspectItem(src,name,address) end)
         if ok then return accepted==true end -- do not override an explicit busy/denied result
     end
+    WalletPresentation.read(src,address)
     local m=item.metadata
     TriggerClientEvent('olu_wallet:inspect:read',src,m.record,m.subject==src)
     return true

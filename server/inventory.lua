@@ -20,7 +20,7 @@ local function snapshot(src,slot,id)
     local token=lib.string.random('................');local t={slot=slot,id=m.oluWalletId,token=token,untilMs=GetGameTimer()+300000,loose={},entries={}}
     local s={slot=slot,id=t.id,name=w.name,finish=m.oluFinish,token=token,docs={},loose={},cash=ox:Search(src,'count','money') or 0}
     for kind,e in pairs(m.oluDocuments or {}) do
-        t.entries[kind]=e.id;local r=table.clone(e.record);r.portrait=r.photoId and StudioRegistry.portrait(r);r.selfPortrait=not r.photoId and r.owner==p.citizenid;r.owner=nil;s.docs[kind]=r
+        t.entries[kind]=e.id;local r=WalletCredentials.surface(e.metadata.oluDocumentId,e.record);r.portrait=r.photoId and StudioRegistry.portrait(r);r.selfPortrait=not r.photoId and r.owner==p.citizenid;r.owner=nil;s.docs[kind]=r
     end
     for i,item in pairs(ox:GetInventoryItems(src) or {}) do
         local k=kinds[item.name];local slotId=tonumber(item.slot or i)
@@ -32,8 +32,8 @@ local function snapshot(src,slot,id)
     tickets[src]=t;return s
 end
 lib.callback.register('olu_wallet:open',snapshot)
-local function face(src,name,id,record)
-    local p=WalletIdentity(src);local r=table.clone(record);r.portrait=r.photoId and StudioRegistry.portrait(r);local subject=not r.photoId and p and r.owner==p.citizenid and src or nil;r.owner=nil
+local function face(src,name,id,record,serial)
+    local p=WalletIdentity(src);local r=WalletCredentials.surface(serial,record);r.portrait=r.photoId and StudioRegistry.portrait(r);local subject=not r.photoId and p and r.owner==p.citizenid and src or nil;r.owner=nil
     return {name=name,metadata={cardId=id,record=r,subject=subject}}
 end
 local function resolve(src,a)
@@ -42,11 +42,11 @@ local function resolve(src,a)
         local item=integer(a.slot) and ox:GetSlot(src,a.slot)
         if not item or item.name~=a.name or not kinds[item.name] or item.count~=a.count then return end
         if not lib.table.matches(item.metadata,a.metadata) then return end
-        return face(src,item.name,a.id,a.record)
+        return face(src,item.name,a.id,a.record,item.metadata.oluDocumentId)
     end
     local w=wallet(src,a.slot,a.id);local e=w and (w.metadata.oluDocuments or {})[a.kind]
     if not e or e.id~=a.entry then return end
-    return face(src,e.name,e.id,e.record)
+    return face(src,e.name,e.id,e.record,e.metadata.oluDocumentId)
 end
 exports('resolveForInspect',resolve)
 

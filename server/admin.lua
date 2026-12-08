@@ -14,7 +14,7 @@ local function station(src,a,actor)
         if #S.locations(false)>=C.maxStations then return no(WalletL('office_limit_reached')) end
         if not validName(a.name) then return no(WalletL('enter_a_valid_office_name')) end
         local coords=position(src);if not coords then return no(WalletL('choose_a_public_location')) end
-        db.sequence=db.sequence+1;id='S'..db.sequence;old={id=id,name=a.name,pos=coords,active=true,blip=WalletMap.defaults(false)};db.stations[id]=old
+        db.sequence=db.sequence+1;id='S'..db.sequence;old={id=id,role=a.role=='press' and 'press' or 'office',name=a.name,pos=coords,active=true,blip=WalletMap.defaults(false)};db.stations[id]=old
     elseif op=='rename' then
         if not validName(a.name) then return no(WalletL('enter_a_valid_office_name')) end;old.name=a.name
     elseif op=='move' then

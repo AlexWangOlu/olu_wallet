@@ -3,7 +3,7 @@ game 'gta5'
 
 name 'olu_wallet'
 description 'Marlow Wallet | Leather atelier and document registry for FiveM'
-version '1.2.0-rc.2'
+version '1.2.0-rc.3'
 
 ui_page 'web/index.html'
 
@@ -19,6 +19,7 @@ shared_scripts {
     'config/studio.lua',
     'shared/catalog.lua',
     'config/boutique.lua',
+    'config/credentials.lua',
 }
 
 client_scripts {
@@ -46,6 +47,8 @@ client_scripts {
     'client/map.lua',
     'client/locations.lua',
     'client/shop.lua',
+    'client/reader.lua',
+    'client/reader_peers.lua',
     'client/nearby.lua',
 }
 
@@ -55,9 +58,12 @@ server_scripts {
     'server/scatter.lua',
     'server/documents.lua',
     'server/registry.lua',
+    'server/credentials.lua',
+    'server/presentation.lua',
     'server/inspection.lua',
     'server/inventory.lua',
     'server/issue.lua',
+    'server/reader.lua',
     'server/admin.lua',
     'server/print.js',
     'server/exposure.lua',
@@ -75,6 +81,7 @@ files {
     'stream/ow4_wallet_collection.ytyp',
     'stream/ow5_atelier.ytyp',
     'stream/ow6_mechanisms.ytyp',
+    'stream/ow_field_reader.ytyp',
     'web/*.css',
     'web/*.html',
     'web/*.js',
@@ -88,3 +95,4 @@ files {
 data_file 'DLC_ITYP_REQUEST' 'stream/ow4_wallet_collection.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'stream/ow5_atelier.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'stream/ow6_mechanisms.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/ow_field_reader.ytyp'

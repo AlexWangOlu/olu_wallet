@@ -1,3 +1,4 @@
+dofile('config/credentials.lua')
 -- No FXServer, database or ox library. Exercise the real callback and pocket adapters.
 local handlers, events, kv, timers, settings = {}, {}, {}, {}, {}
 local function copy(t)

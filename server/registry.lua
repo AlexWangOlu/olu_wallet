@@ -36,8 +36,8 @@ function S.snapshot()
     return {ok=true,week=week,revision=db.revision,players=players,shop=db.shop,stations=S.locations(false),counts=db.counts,history=db.history}
 end
 
-function StudioRegistry.present(src,id)
+function StudioRegistry.present(src,id,role)
     local st=type(id)=='string' and StudioRegistry.db.stations[id];local ped=GetPlayerPed(src)
-    if not st or not st.active or ped==0 or GetPlayerRoutingBucket(src)~=0 then return end
+    if not st or (st.role or "office")~=(role or "office") or not st.active or ped==0 or GetPlayerRoutingBucket(src)~=0 then return end
     return #(GetEntityCoords(ped)-vector3(st.pos.x,st.pos.y,st.pos.z))<=3.0 and WalletIdentity(src)
 end

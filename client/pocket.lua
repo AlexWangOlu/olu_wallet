@@ -139,7 +139,8 @@ RegisterCommand("wallet", function()
     for _, v in pairs(rows) do
         if v.slot == slot then
             local k = WalletAtelier.items[v.name]
-            if k then
+            if v.name==WalletCredentialDesk.reader then TriggerEvent("olu_wallet:reader:pocket")
+            elseif k then
                 TriggerEvent("olu_wallet:pocket:open", k, slot)
             else
                 lib.callback.await("olu_wallet:pocket:read", false, slot)

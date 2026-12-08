@@ -4,8 +4,8 @@ local byIndex={[6]='driver',[0]='state',[1]='social'}
 local labels={driver=WalletL('driver_license'),state=WalletL('state_id'),social=WalletL('social_security_card_59')}
 function D.kind(slot) return byIndex[tonumber(slot.model:match('_card(%d+)$'))] end
 function D.label(slot) return labels[D.kind(slot)] end
-local function newFace(kind,dict)
-    local dui=CreateDui(('https://cfx-nui-%s/docs/index.html?surface=wallet&kind=%s'):format(GetCurrentResourceName(),kind),800,500)
+local function newFace(kind,dict,side)
+    local dui=CreateDui(('https://cfx-nui-%s/docs/index.html?surface=wallet&kind=%s&side=%s&lang=%s'):format(GetCurrentResourceName(),kind,side or "front",WalletLanguage),800,500)
     return {dui=dui,dict=dict,kind=kind}
 end
 local function release(f)
@@ -28,10 +28,10 @@ local function pump(owner)
                         f.bound=true
                         if f.orig then AddReplaceTexture(f.orig,f.tex,f.dict,'front') end
                     end
-                    local rec=owner.records[k]
+                    local rec=owner.records[f.kind]
                     if rec and f.ready and (not f.sent or f.photo~=owner.photo) then
-                        rec=table.clone(rec);if rec.selfPortrait and k~='social' then rec.portrait=rec.portrait or owner.photo end
-                        SendDuiMessage(f.dui,json.encode(rec));f.sent=true;f.photo=owner.photo
+                        rec=table.clone(rec);if rec.selfPortrait and f.kind~='social' and not f.back then rec.portrait=rec.portrait or owner.photo end
+                        if f.back then rec={kind=f.kind,lang=WalletLanguage,printRef=rec.printRef,first=rec.first,last=rec.last,issued=rec.issued,number=rec.number,impressions=rec.impressions} end;SendDuiMessage(f.dui,json.encode(rec));f.sent=true;f.photo=owner.photo
                     end
                 end
             end
@@ -51,6 +51,8 @@ function D.open(s)
     for _,k in ipairs(s.design.slots) do local kind=D.kind(k);if kind and a.records[kind] then
         local f=pool[kind] or newFace(kind,'ow_docs_'..kind);pool[kind]=f
         needsPhoto=needsPhoto or (kind~='social' and a.records[kind].selfPortrait)
+        local key=kind..':back';local back=pool[key] or newFace(kind,'ow_docs_reverse_'..kind,'back');pool[key]=back
+        back.back=true;back.orig=k.model;back.tex='ow_doc_reverse';a.faces[key]=back
         a.faces[kind]=f;f.orig=k.model;f.tex=s.design.printPrefix..'print'..k.model:match('(%d+)$')
     end end
     if needsPhoto then head(a,s.ped) end
@@ -64,5 +66,5 @@ end end)
 
 
 RegisterNUICallback('walletFaceReady',function(data,cb)
-    local f=pool[data.kind];if f then f.ready=true;f.sent=nil end;cb(true)
+    local f=pool[data.kind..(data.side=="back" and ":back" or "")];if f then f.ready=true;f.sent=nil end;cb(true)
 end)

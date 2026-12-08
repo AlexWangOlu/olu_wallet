@@ -11,7 +11,7 @@ const assert = require("node:assert/strict");
   const root = path.resolve(__dirname, "../..");
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost").pathname;
-    if (!/^\/(web|shared)\//.test(url)) {
+    if (!/^\/(web|shared|locales|docs)\//.test(url)) {
       res.writeHead(404).end();
       return;
     }
@@ -195,6 +195,14 @@ const assert = require("node:assert/strict");
     });
     await p.evaluate(() => postMessage({ walletForm: false }, "*"));
     await p.waitForSelector("dialog[open]", { state: "detached" });
+    assert.equal(await p.locator('iframe[title="Field reader"]').count(),0);
+    await p.setViewportSize({width:960,height:1536}); // Match the dedicated DUI texture, not the game viewport.
+    await p.goto(`http://127.0.0.1:${server.address().port}/web/reader.html?surface=prop`);
+    await p.evaluate(()=>postMessage({readerState:{mode:'inventory',cards:[{slot:3,kind:'driver'}],zh:true,result:{status:'reject',name:'Casey Vale'}}},'*'));
+    await p.getByText('登记不符',{exact:true}).waitFor();
+    await p.route('https://wallet.fixture/readerAction',route=>route.fulfill({contentType:'application/json',body:'true',headers:{'access-control-allow-origin':'*'}}));
+    const [action]=await Promise.all([p.waitForRequest(r=>r.url().endsWith('/readerAction')),p.evaluate(()=>{const b=document.querySelector('[data-act=scan]').getBoundingClientRect();postMessage({touch:{u:(b.left+b.width/2)/innerWidth,v:(b.top+b.height/2)/innerHeight}},'*')})]);
+    assert.deepEqual(action.postDataJSON(),{op:'scan',mode:'inventory',slot:3});
     assert.deepEqual(errors, []);
     console.log(
       "PASS compiled React shop/DIY, sticker grid, saved-layer recovery, lettering, integrated tools, buy & customize, teardown",

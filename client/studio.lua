@@ -13,7 +13,7 @@ function P.stationClosed(id)if session and session.station==id then clear(sessio
 local function available()return not session and IsGameplayCamRendering() and not IsNuiFocused() and not LocalPlayer.state.invOpen and not exports.olu_wallet:isViewingWallet() and not IsEntityDead(PlayerPedId()) end
 local function screen(s,mode,data)
     s.mode=mode;if not s.focus then SetNuiFocus(true,true);s.focus=true end
-    SendNUIMessage({studio=mode,data=data})
+    SendNUIMessage({studio=mode,data=data,lang=WalletLanguage})
 end
 local function live(s)
     camera.live(s);screen(s,'live',{mood=s.mood,locked=s.locked,kind=s.kind,pan=s.pan,lift=s.lift,zoom=s.zoom})

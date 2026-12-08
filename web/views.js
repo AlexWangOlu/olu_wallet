@@ -25,7 +25,7 @@ const renderStudio = (() => {
         .join('');
       const week = db.week || [],
         peak = Math.max(1, ...week.map((d) => d.n));
-      const chart = `<div class="weekly" aria-label="Documents issued this week">${week.map((d) => `<i style="height:${Math.max(6, (100 * d.n) / peak)}%" title="${enc(d.date)} · ${d.n} items"></i>`).join('')}</div>`;
+      const chart = `<div class="weekly" aria-label="${WalletUI.text('ui_views_1_0')}">${week.map((d) => `<i style="height:${Math.max(6, (100 * d.n) / peak)}%" title="${enc(d.date)} · ${d.n}${WalletUI.text('ui_views_2_0')}"></i>`).join('')}</div>`;
       const recent = logs
         .slice(0, 2)
         .map(
@@ -37,28 +37,28 @@ const renderStudio = (() => {
         .slice(0, 2)
         .map(
           (s) =>
-            `<div class="row"><strong>${enc(s.name)}</strong><span class="tag">${s.active ? 'Open' : 'Paused'}</span></div>`,
+            `<div class="row"><strong>${enc(s.name)}</strong><span class="tag">${s.active ? WalletUI.text('ui_views_3') : WalletUI.text('ui_views_4')}</span></div>`,
         )
         .join('');
       const summary = (title, go, rows, none) =>
-        `<section class="box"><div class="sectionhead"><h2>${title}</h2><button class="minor" data-tab="${go}" aria-label="View${title}">View →</button></div><div class="rows">${rows || empty(none)}</div></section>`;
+        `<section class="box"><div class="sectionhead"><h2>${title}</h2><button class="minor" data-tab="${go}" aria-label="${WalletUI.text('ui_views_5_0')}${title}">${WalletUI.text('ui_views_6_2')}</button></div><div class="rows">${rows || empty(none)}</div></section>`;
       $('view').innerHTML =
-        `<div class="grid"><section class="box volume"><div class="sectionhead"><h2>Total issued</h2><span class="tag">Open ${online} / ${stations.length}</span></div><div class="row"><div class="number">${total}</div><div class="spark">${chart}<small>Last seven days ${week.reduce((n, d) => n + d.n, 0)} items</small></div></div><div class="bar">${Object.keys(
+        `<div class="grid"><section class="box volume"><div class="sectionhead"><h2>${WalletUI.text('ui_views_7_4')}</h2><span class="tag">${WalletUI.text('ui_views_7_7')}${online} / ${stations.length}</span></div><div class="row"><div class="number">${total}</div><div class="spark">${chart}<small>${WalletUI.text('ui_views_8_1')}${week.reduce((n, d) => n + d.n, 0)}${WalletUI.text('ui_views_9_0')}</small></div></div><div class="bar">${Object.keys(
           kinds,
         )
           .map((k) => `<i style="width:${(100 * counts[k]) / (total || 1)}%"></i>`)
           .join(
             '',
-          )}</div><div class="metrics">${metrics}</div></section><section class="box"><div class="sectionhead"><h2>Issue document</h2><span class="tag">Online ${players.length}</span></div><div class="pair"><div><label for="who">Holder</label><select id="who" class="field">${players.map((p) => `<option value="${p.id}">${enc(p.name)} · ${p.id}</option>`).join('')}</select></div><div><label for="kind">Document type</label><select id="kind" class="field">${Object.entries(
+          )}</div><div class="metrics">${metrics}</div></section><section class="box"><div class="sectionhead"><h2>${WalletUI.text('ui_views_10_5')}</h2><span class="tag">${WalletUI.text('ui_views_10_8')}${players.length}</span></div><div class="pair"><div><label for="who">${WalletUI.text('ui_views_11_5')}</label><select id="who" class="field">${players.map((p) => `<option value="${p.id}">${enc(p.name)} · ${p.id}</option>`).join('')}</select></div><div><label for="kind">${WalletUI.text('ui_views_12_4')}</label><select id="kind" class="field">${Object.entries(
           kinds,
         )
           .map(([k, v]) => `<option value="${k}">${v}</option>`)
           .join(
             '',
-          )}</select></div></div><div class="row"><span class="muted" id="hasPhoto"></span>${button('issue', 'Issue document', '', 'btn primary')}</div></section>${summary('Latest activity', 'journal', recent, 'No activity yet')}${summary('Locations', 'stations', offices, 'No offices yet')}</div>`;
+          )}</select></div></div><div class="row"><span class="muted" id="hasPhoto"></span>${button('issue', WalletUI.text('ui_views_13'), '', 'btn primary')}</div></section>${summary(WalletUI.text('ui_views_14'), 'journal', recent, WalletUI.text('ui_views_15'))}${summary(WalletUI.text('ui_views_16'), 'stations', offices, WalletUI.text('ui_views_17'))}</div>`;
       const update = () => {
         const p = players.find((p) => p.id === Number($('who').value));
-        $('hasPhoto').textContent = p?.photo ? 'Photo archived' : 'No portrait on file';
+        $('hasPhoto').textContent = p?.photo ? WalletUI.text('ui_views_18') : WalletUI.text('ui_views_19');
         document.querySelector('[data-act="issue"]').disabled =
           !p;
       };
@@ -66,8 +66,8 @@ const renderStudio = (() => {
       update();
     } else if (tab === 'stations') {
       const sites = [db.shop, ...stations].filter(Boolean);
-      const rows = sites.map(s => `<div class="row"><div><strong>${enc(s.name)}</strong><small>${s.id==='boutique'?'Leather Goods':'Registry office'} · ${s.active?'Open':'Paused'} · ${s.blip?.enabled?'Visible on map':'Blip hidden'}</small><small>${[s.pos.x,s.pos.y,s.pos.z].map(v=>Number(v).toFixed(2)).join(', ')} · ${Math.round(s.pos.h)}°</small></div><div class="actions">${button('configure','Settings',s.id)}${button('move','Move here',s.id)}${button('toggle',s.active?'Pause':'Enable',s.id)}${s.id==='boutique'?'':button('delete','Delete',s.id,'minor danger')}</div></div>`).join('');
-      $('view').innerHTML = `<section class="box"><div class="sectionhead"><h2>Locations <span class="tag">${sites.length}</span></h2>${button('create','＋ Add office','','btn primary')}</div><div class="rows">${rows || empty('No locations yet')}</div></section>`;
+      const rows = sites.map(s => `<div class="row"><div><strong>${enc(s.name)}</strong><small>${s.role==='press'?WalletUI.text('ui_views_20'):s.id==='boutique'?WalletUI.text('ui_views_21'):WalletUI.text('ui_views_22')} · ${s.active?WalletUI.text('ui_views_23'):WalletUI.text('ui_views_24')} · ${s.blip?.enabled?WalletUI.text('ui_views_25'):WalletUI.text('ui_views_26')}</small><small>${[s.pos.x,s.pos.y,s.pos.z].map(v=>Number(v).toFixed(2)).join(', ')} · ${Math.round(s.pos.h)}°</small></div><div class="actions">${button('configure',WalletUI.text('ui_views_27'),s.id)}${button('move',WalletUI.text('ui_views_28'),s.id)}${button('toggle',s.active?WalletUI.text('ui_views_29'):WalletUI.text('ui_views_30'),s.id)}${s.id==='boutique'?'':button('delete',WalletUI.text('ui_views_31'),s.id,'minor danger')}</div></div>`).join('');
+      $('view').innerHTML = `<section class="box"><div class="sectionhead"><h2>${WalletUI.text('ui_views_32_3')}<span class="tag">${sites.length}</span></h2>${button('createPress',WalletUI.text('ui_views_33'),'','btn')}${button('create',WalletUI.text('ui_views_34'),'','btn primary')}</div><div class="rows">${rows || empty(WalletUI.text('ui_views_35'))}</div></section>`;
     } else {
       const rows = logs
         .map(
@@ -75,7 +75,7 @@ const renderStudio = (() => {
             `<div class="row"><div><strong>${enc(l.action)}</strong><small>${enc(l.subject)}</small></div><div><strong>${enc(l.actor)}</strong><small>${stamp(l.at)}</small></div></div>`,
         )
         .join('');
-      $('view').innerHTML = list('Recent activity', logs.length, rows, 'No activity yet');
+      $('view').innerHTML = list(WalletUI.text('ui_views_36'), logs.length, rows, WalletUI.text('ui_views_37'));
     }
   }
   return render;

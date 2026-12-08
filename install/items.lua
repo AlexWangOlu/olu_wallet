@@ -1,5 +1,6 @@
 -- Merge entries into ox_inventory/data/items.lua. Do not replace the whole file.
 return {
+    olu_id_reader = {label='Field ID reader',weight=380,stack=false,consume=0,close=true,client={export='olu_wallet.useReader',image='nui://olu_wallet/images/reader.png'}},
     olu_saddle_wallet = {label='Saddle wallet',weight=140,stack=false,consume=0,close=true,client={export='olu_wallet.useWallet',image='nui://olu_wallet/images/saddle.png'}},
     olu_nocturne_wallet = {label='Nocturne wallet',weight=140,stack=false,consume=0,close=true,client={export='olu_wallet.useWallet',image='nui://olu_wallet/images/nocturne.png'}},
     olu_fern_wallet = {label='Fern wallet',weight=140,stack=false,consume=0,close=true,client={export='olu_wallet.useWallet',image='nui://olu_wallet/images/fern.png'}},

@@ -1,0 +1,4 @@
+// The same editable catalogs serve Lua, the browser UI and independent DUI pages.
+const WalletUI=(()=>{const cache=new Map();let current={},requested;
+function load(lang){if(!cache.has(lang))cache.set(lang,fetch(new URL('../locales/'+lang+'.json',document.baseURI)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(()=>{cache.delete(lang);return {}}));return cache.get(lang)}
+return {async language(value){const lang=String(value).startsWith('zh')?'zh':'en';requested=lang;const pack=await load(lang);if(requested===lang){current=pack;document.documentElement.lang=lang}},labels(){for(const key of ['','aria-label','alt','title','placeholder']){const attr='data-l10n'+(key?'-'+key:'');for(const el of document.querySelectorAll('['+attr+']')){const val=current[el.getAttribute(attr)];if(val)key?el.setAttribute(key,val):el.textContent=val}}},text:key=>current[key]||''};})();
