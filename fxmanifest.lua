@@ -1,12 +1,87 @@
 fx_version 'cerulean'
 game 'gta5'
-description 'Marlow | Eight interactive wallets for Qbox'
-ui_page 'studio/ui/index.html'
-files { 'boutique/*.webp', 'boutique/*.css', 'boutique/*.js', 'atelier/press/*.png', 'atelier/press/*.mesh', 'atelier/press/*.js', 'atelier/*.json', 'atelier/*.css', 'atelier/*.html', 'atelier/*.js', 'atelier/*.png', 'stream/ow5_atelier.ytyp', 'stream/ow6_mechanisms.ytyp', 'studio/ui/*.html', 'studio/ui/*.css', 'studio/ui/*.js', 'stream/ow4_wallet_collection.ytyp', 'images/*.png', 'edges/*.png', 'docs/index.html', 'docs/face.js', 'docs/looks.js', 'locales/*.json' }
+
+name 'olu_wallet'
+description 'Marlow Wallet | Leather atelier and document registry for Qbox'
+version '1.1.0'
+
+ui_page 'web/index.html'
+
+dependencies {
+    'yarn',
+    'ox_target',
+    'ox_lib',
+    'qbx_core',
+    'ox_inventory',
+}
+
+-- Explicit order: config and catalog before their consumers; no wildcard script loading.
+shared_scripts {
+    '@ox_lib/init.lua',
+    'shared/locale.lua',
+    'config/studio.lua',
+    'shared/catalog.lua',
+    'config/boutique.lua',
+}
+
+client_scripts {
+    'config/client.lua',
+    'client/collection.lua',
+    'client/fit.lua',
+    'client/stickers.lua',
+    'client/finish.lua',
+    'client/atelier.lua',
+    'client/pose.lua',
+    'client/mechanisms.lua',
+    'client/cash.lua',
+    'client/portrait.lua',
+    'client/inspection.lua',
+    'client/documents.lua',
+    'client/edge_hud.lua',
+    'client/inventory.lua',
+    'client/rig.lua',
+    'client/main.lua',
+    'client/camera.lua',
+    'client/studio.lua',
+    'client/map.lua',
+    'client/locations.lua',
+    'client/shop.lua',
+    'client/nearby.lua',
+}
+
+server_scripts {
+    'server/documents.lua',
+    'server/registry.lua',
+    'server/inspection.lua',
+    'server/inventory.lua',
+    'server/issue.lua',
+    'server/admin.lua',
+    'server/print.js',
+    'server/exposure.lua',
+    'server/photo.lua',
+    'server/office.lua',
+    'server/shop.lua',
+    'server/presence.lua',
+}
+
+files {
+    'docs/index.html',
+    'images/*.png',
+    'locales/*.json',
+    'shared/*.json',
+    'stream/ow4_wallet_collection.ytyp',
+    'stream/ow5_atelier.ytyp',
+    'stream/ow6_mechanisms.ytyp',
+    'web/*.css',
+    'web/*.html',
+    'web/*.js',
+    'web/meshes/*.mesh',
+    'web/stickers/*.png',
+    'web/textures/*.png',
+    'web/textures/*.webp',
+    'web/vendor/*.js',
+}
+
 data_file 'DLC_ITYP_REQUEST' 'stream/ow4_wallet_collection.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'stream/ow5_atelier.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'stream/ow6_mechanisms.ytyp'
-shared_scripts { '@ox_lib/init.lua', 'locale.lua', 'studio/config.lua', 'atelier/config.lua', 'boutique/config.lua' }
-client_scripts { 'settings.lua', 'collection.lua', 'atelier/fit.lua', 'atelier/press.lua', 'atelier/render.lua', 'atelier/client.lua', 'pose.lua', 'atelier/mechanisms.lua', 'cash.lua', 'integrations/portrait.lua', 'integrations/inspect_client.lua', 'doc_client.lua', 'edge_hud.lua', 'flow.lua', 'client.lua', 'studio/client/camera.lua', 'studio/client/panel.lua', 'studio/client/map.lua', 'studio/client/locations.lua', 'boutique/client.lua', 'boutique/peers.lua' }
-server_scripts { 'doc_server.lua', 'studio/server/registry.lua', 'integrations/inspect_server.lua', 'storage.lua', 'studio/server/issue.lua', 'studio/server/admin.lua', 'studio/server/print.js','studio/server/exposure.lua','studio/server/photo.lua', 'studio/server/office.lua', 'boutique/server.lua', 'boutique/presence.lua' }
-dependencies { 'yarn', 'ox_target', 'ox_lib', 'qbx_core', 'ox_inventory' }

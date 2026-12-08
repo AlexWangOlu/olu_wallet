@@ -25,8 +25,8 @@ ensure olu_wallet
 
 ## Configuration and persistence
 
-- **Shop stock, prices, default position:** `boutique/config.lua`. Once the registry exists, move locations in the admin panel rather than editing its defaults.
-- **Wallet dimensions and color palette:** `atelier/styles.json`, `atelier/palette.json`. Camera and fold timings: `settings.lua`.
+- **Shop stock, prices, default position:** `config/boutique.lua`. Once the registry exists, move locations in the admin panel rather than editing its defaults.
+- **Wallet dimensions and color palette:** `shared/styles.json`, `shared/palette.json`. Camera and fold timings: `config/client.lua`.
 - **Language:** the public NUI and catalogue are English. Lua prompts are keyed in `locales/en.json`; `zh.json` is included. Select a Lua locale via the replicated convar above, then restart the resource. Missing strings fall back to English.
 - **Data:** inventory metadata carries the wallet ID, packed documents and finish. Office locations, issuance counters and archived portraits live in the resource's server KVP store. Back up **both** the inventory database and server KVP store before migrating; changing resource name or deleting KVP data breaks archived-photo references.
 

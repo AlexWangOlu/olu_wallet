@@ -7,7 +7,7 @@ end},bl_idcard={inspectItem=function()shown=shown+1;if answer=='absent' then err
 function GetConvar()return mode end
 function GetResourceState()return started and 'started' or 'missing' end
 function TriggerClientEvent(event,src,rec,self)assert(event=='olu_wallet:inspect:read' and src==7 and rec.kind=='state' and self);notified=notified+1 end
-dofile('integrations/inspect_server.lua')
+dofile('server/inspection.lua')
 local function open()return WalletInspect.open(7,'id_card',{slot=2}) end
 assert(not WalletInspect.open(7,'driver_license',{slot=2}) and not WalletInspect.open(7,'id_card',{slot=9}))
 assert(open() and notified==1 and shown==0);mode='bl';assert(open() and notified==2 and shown==0)

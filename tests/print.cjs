@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const jpeg = require('jpeg-js');
 const {PNG} = require('pngjs');
 const handlers = {}; global.exports = (key,fn)=>handlers[key]=fn;
-require('../studio/server/print.js');
+require('../server/print.js');
 test('headshot: encoded server print, bounded input and exact dimensions',()=>{
   const input=(size)=>'data:image/jpeg;base64,'+jpeg.encode({width:size,height:size,data:Buffer.alloc(size*size*4,172)},90).data.toString('base64');
   const res=handlers.headPrint(input(192));assert.match(res,/^data:image\/jpeg;base64,/);

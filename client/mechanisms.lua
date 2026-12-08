@@ -13,7 +13,7 @@ local fits={
 local function basis(a)return {p=v(a[1],a[2],a[3]),x=v(a[4],a[5],a[6]),y=v(a[7],a[8],a[9]),z=v(a[10],a[11],a[12])}end
 local function dir(b,q)return b.x*q.x+b.y*q.y+b.z*q.z end
 local function compose(b,q)return {p=P.point(b,q.p),x=dir(b,q.x),y=dir(b,q.y),z=dir(b,q.z)}end
-local data=json.decode(LoadResourceFile(GetCurrentResourceName(),'atelier/mechanisms.json'))
+local data=json.decode(LoadResourceFile(GetCurrentResourceName(),'shared/mechanisms.json'))
 for key,g in pairs(data) do
     local d=WalletCollection[key];local fit=fits[key];d.mech=g;g.fit=fit;M.aliases[g.name]=key;d.hands='ow6_grip_'..key;d.hinges={};d.models={};d.trifold=false
     g.primary=g.parts.base and 'base' or 'p0';g.pose={};g.keys={};for k,seq in pairs(g.poses)do g.pose[k]={basis(seq[1]),basis(seq[2]),basis(seq[3])} end

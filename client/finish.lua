@@ -4,7 +4,7 @@ function F.close()WalletPress.close();epoch=epoch+1;for _,b in ipairs(bound)do R
 local function bind(model,orig,dict,texture)AddReplaceTexture(model,orig,dict,texture);bound[#bound+1]={model,orig}end
 local function tile(hex)
     if not tiles then tiles=CreateRuntimeTxd('ow5_swatches') end
-    if not loaded[hex] then loaded[hex]=CreateRuntimeTextureFromImage(tiles,'d'..hex,'atelier/dye-'..hex..'.png') end
+    if not loaded[hex] then loaded[hex]=CreateRuntimeTextureFromImage(tiles,'d'..hex,'web/textures/dye-'..hex..'.png') end
     return 'd'..hex
 end
 local function paint()
@@ -24,7 +24,7 @@ function F.open(s)
         bind(model,prefix..'01','ow5_swatches',tile(v.outer))
     end end
     pending={finish=v,model=d.mech and d.mech.coverModel or d.models.right,prefix=own,style=style}
-    if not dui then dui=CreateDui(('https://cfx-nui-%s/atelier/face.html'):format(GetCurrentResourceName()),512,512) end;paint()
+    if not dui then dui=CreateDui(('https://cfx-nui-%s/web/cover.html'):format(GetCurrentResourceName()),512,512) end;paint()
 end
 RegisterNUICallback('atelierSurfaceReady',function(_,cb)ready=true;cb(true);paint()end)
 AddEventHandler('onResourceStop',function(r)if r==GetCurrentResourceName() then F.close();if dui then DestroyDui(dui)end end end)

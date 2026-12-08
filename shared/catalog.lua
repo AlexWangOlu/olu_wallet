@@ -1,6 +1,6 @@
 -- One catalogue for inventory identity, rendering, editor defaults and server validation.
 WalletAtelier={};local A=WalletAtelier
-local function read(file)return assert(json.decode(assert(LoadResourceFile(GetCurrentResourceName(),'atelier/'..file..'.json'))))end
+local function read(file)return assert(json.decode(assert(LoadResourceFile(GetCurrentResourceName(),'shared/'..file..'.json'))))end
 A.styles=read('styles');A.palette=read('palette');A.items={}
 local inks={blind=true,gold=true,silver=true};local fonts={serif=true,sans=true,mono=true};local art={star=true,bolt=true,bloom=true,moon=true,wave=true,peak=true,orbit=true,heart=true}
 local function num(v,lo,hi)return type(v)=='number' and v>=lo and v<=hi and v%1==0 end

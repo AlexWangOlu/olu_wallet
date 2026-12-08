@@ -4,7 +4,7 @@ local function publish()if session and ready then SendDuiMessage(dui,json.encode
 function D.close()session=nil;baked=nil;epoch=epoch+1 end
 function D.open(s,layers)
     D.close();if not layers or #layers==0 then return end;session={wallet=s,layers=layers}
-    if not dui then dui=CreateDui(('https://cfx-nui-%s/atelier/press.html'):format(GetCurrentResourceName()),1024,512) end;publish()
+    if not dui then dui=CreateDui(('https://cfx-nui-%s/web/press.html'):format(GetCurrentResourceName()),1024,512) end;publish()
 end
 RegisterNUICallback('pressReady',function(_,cb)ready=true;cb(true);publish()end)
 RegisterNUICallback('pressPainted',function(data,cb)

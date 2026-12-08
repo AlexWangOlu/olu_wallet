@@ -71,9 +71,9 @@ json=json or require('cjson')
 function GetCurrentResourceName()return 'olu_wallet' end
 function LoadResourceFile(_,name)local f=assert(io.open(dir..'/'..name,'rb'));local s=f:read('*a');f:close();return s end
 function GetConvar(_,fallback)return fallback end
-assert(loadfile(dir..'/locale.lua'))();assert(loadfile(dir..'/atelier/config.lua'))();WalletAtelier.editing=function()return false end;WalletFinish={close=function()end,open=function()end}
+assert(loadfile(dir..'/shared/locale.lua'))();assert(loadfile(dir..'/shared/catalog.lua'))();WalletAtelier.editing=function()return false end;WalletFinish={close=function()end,open=function()end}
 
-for _,n in ipairs({'settings','collection','atelier/fit','pose','atelier/mechanisms','cash','edge_hud','client'})do assert(loadfile(dir..'/'..n..'.lua'))()end
+for _,n in ipairs({'config/client','client/collection','client/fit','client/pose','client/mechanisms','client/cash','client/edge_hud','client/rig','client/main'})do assert(loadfile(dir..'/'..n..'.lua'))()end
 local matrices={};local held=false;local dx,dy=0,0;local sx,sy=.5,.5;local pos,focus;local camLive;local handPose;local blend=0
 function SetMouseCursorThisFrame()end
 function SetCursorLocation(x,y)sx,sy=x,y end

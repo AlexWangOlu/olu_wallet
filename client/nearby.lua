@@ -6,7 +6,7 @@ local function send(s,data)if s.dui then SendDuiMessage(s.dui,json.encode(data))
 local function load(owner,pid,n,idx)
     nonce=nonce+1;local s={n=nonce,rev=math.abs(n),owner=owner,pid=pid,i=idx,open=n<0};peers[owner]=s;slots[idx]=s;retry[owner]=GetGameTimer()+2500
     CreateThread(function()local ok,look=pcall(lib.callback.await,'olu_wallet:view:look',false,owner,s.rev);if peers[owner]~=s then return end;if not ok or not look or not WalletAtelier.styles[look.kind] then return release(s) end
-        s.look=look;look.finish._style=WalletAtelier.styles[look.kind];s.dui=CreateDui(('https://cfx-nui-%s/atelier/peer.html?instance=%d'):format(GetCurrentResourceName(),s.n),320,320);s.deadline=GetGameTimer()+10000
+        s.look=look;look.finish._style=WalletAtelier.styles[look.kind];s.dui=CreateDui(('https://cfx-nui-%s/web/peer.html?instance=%d'):format(GetCurrentResourceName(),s.n),320,320);s.deadline=GetGameTimer()+10000
     end)
 end
 local function find(n)for _,s in pairs(peers)do if s.n==n then return s end end end

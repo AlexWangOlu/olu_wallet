@@ -34,7 +34,7 @@ local function assets()
     if textures then return end
     textures=CreateRuntimeTxd(dict)
     for _,name in ipairs({'veil','bloom','inspect','withdraw','drop','give'}) do
-        CreateRuntimeTextureFromImage(textures,name,'edges/'..name..'.png')
+        CreateRuntimeTextureFromImage(textures,name,'web/textures/'..name..'.png')
     end
 end
 local function sprite(name,x,y,w,h,top,r,g,b,a)
