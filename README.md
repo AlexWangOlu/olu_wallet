@@ -42,3 +42,7 @@ At the boutique, choose the outer leather and lining separately. Position a stic
 | [Asset notices](NOTICE.md) | Third-party licenses and individual sticker credits. |
 
 **Frameworks:** [Auto selection and setup](docs/frameworks.md). **Runtime:** OneSync + FXServer `yarn`. Inventory, targeting and utility providers are independently optional. The browser showroom runs separately; its page and films are not loaded by the game.
+
+### Custom permits
+
+[Print room: template editor, issuance and MDT / job integration · EN / 中文](docs/print-room.md)

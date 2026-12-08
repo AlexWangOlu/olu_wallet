@@ -1,6 +1,7 @@
 WalletStudioPanel={};local P=WalletStudioPanel;local camera=WalletStudioCamera
 local session
 local function notify(msg,ok) lib.notify({description=msg,type=ok and 'success' or 'error'}) end
+function P.isAdmin()return session~=nil and session.mode=='admin' end
 function P.busy()return session~=nil end
 local function clear(s)
     if not s or session~=s then return end
@@ -13,7 +14,7 @@ function P.stationClosed(id)if session and session.station==id then clear(sessio
 local function available()return not session and IsGameplayCamRendering() and not IsNuiFocused() and not LocalPlayer.state.invOpen and not exports.olu_wallet:isViewingWallet() and not IsEntityDead(PlayerPedId()) end
 local function screen(s,mode,data)
     s.mode=mode;if not s.focus then SetNuiFocus(true,true);s.focus=true end
-    SendNUIMessage({studio=mode,data=data})
+    SendNUIMessage({studio=mode,data=data,lang=GetConvar("olu_wallet:locale","en")})
 end
 local function live(s)
     camera.live(s);screen(s,'live',{mood=s.mood,locked=s.locked,kind=s.kind,pan=s.pan,lift=s.lift,zoom=s.zoom})
