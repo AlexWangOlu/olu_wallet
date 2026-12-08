@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+*.gif binary
+*.mesh binary
+*.ydr binary
+*.ytyp binary
+*.ycd binary
+.github export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore

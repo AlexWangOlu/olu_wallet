@@ -1,0 +1,111 @@
+{
+  "saddle": {
+    "label": "Saddle · Bifold",
+    "base": "saddle",
+    "scale": [
+      1,
+      1
+    ],
+    "color": "85452c",
+    "lining": "c17a48",
+    "metal": "a78656",
+    "width": 104,
+    "height": 83
+  },
+  "nocturne": {
+    "label": "Nocturne · Long Wallet",
+    "base": "nocturne",
+    "scale": [
+      1,
+      1
+    ],
+    "color": "182c49",
+    "lining": "355675",
+    "metal": "869aa6",
+    "width": 77,
+    "height": 111
+  },
+  "fern": {
+    "label": "Fern · Trifold",
+    "base": "fern",
+    "scale": [
+      1,
+      1
+    ],
+    "color": "254d3c",
+    "lining": "587659",
+    "metal": "ad8951",
+    "width": 84,
+    "height": 73
+  },
+  "relay": {
+    "label": "Reed · Accordion",
+    "base": "saddle",
+    "scale": [
+      1.04,
+      0.92
+    ],
+    "color": "7d342e",
+    "lining": "503f3a",
+    "metal": "c0b9ae",
+    "width": 99,
+    "height": 65,
+    "mechanism": true
+  },
+  "letter": {
+    "label": "Pullman · Drawer",
+    "base": "saddle",
+    "scale": [
+      1.08,
+      1.04
+    ],
+    "color": "9e6147",
+    "lining": "744632",
+    "metal": "c09b5b",
+    "width": 109,
+    "height": 73,
+    "mechanism": true
+  },
+  "facet": {
+    "label": "Shuttle · Slider",
+    "base": "saddle",
+    "scale": [
+      0.88,
+      0.82
+    ],
+    "color": "57616a",
+    "lining": "30383e",
+    "metal": "bbc6ce",
+    "width": 63,
+    "height": 94,
+    "mechanism": true
+  },
+  "lune": {
+    "label": "Plume · Clasp Purse",
+    "base": "nocturne",
+    "scale": [
+      1.12,
+      0.93
+    ],
+    "color": "6e495e",
+    "lining": "513849",
+    "metal": "ccb584",
+    "width": 108,
+    "height": 77,
+    "mechanism": true
+  },
+  "loom": {
+    "label": "Orbit · Card Fan",
+    "base": "fern",
+    "scale": [
+      1.02,
+      1.04
+    ],
+    "color": "384b64",
+    "lining": "536678",
+    "metal": "ae9778",
+    "width": 73,
+    "height": 99,
+    "mechanism": true
+  }
+}

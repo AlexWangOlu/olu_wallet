@@ -1,0 +1,37 @@
+# Installation
+
+Start with a working Qbox server using OneSync, `ox_inventory`, `ox_target` and `ox_lib`. Keep its existing framework/database startup order. The FXServer `yarn` resource installs the two pinned, server-side image codecs on first start; no NUI build step is needed.
+
+1. Extract the release so the manifest is at `resources/[local]/olu_wallet/fxmanifest.lua`. Keep the folder name **olu_wallet**: inventory exports and some NUI callbacks use it literally.
+2. Merge the entries from [install/items.lua](../install/items.lua) into `ox_inventory/data/items.lua`. **Do not replace the inventory file.** For existing `id_card` and `driver_license` entries, preserve your label, image and other metadata settings; choose a single use handler. The wallet reader uses `client.export = 'olu_wallet.useDocument'`, `stack = false` and `consume = 0`. Prices debit the Qbox bank account; giving/dropping cash uses the inventory item `money`.
+3. Add the following **after** your existing dependency setup and before starting the wallet. Restart the server after changing inventory definitions.
+
+```cfg
+setr olu_wallet:locale en
+setr olu_wallet:portrait auto
+set olu_wallet:inspect builtin
+add_ace group.admin olu_wallet.admin allow
+ensure olu_wallet
+```
+
+4. With the ACE assigned, open `/walletadmin`. Stand where the registrar should face, create a registry office, and choose its blip. New installations have no document office until you place one. The boutique starts at `-709.24, -151.37, 37.42` and can also be moved, renamed or paused in this panel.
+5. Target the boutique clerk and purchase a wallet. Alternatively give yourself `olu_saddle_wallet` using your usual inventory administration tools. `/walletpreview saddle` previews the rig without granting inventory or access to its contents.
+
+| Item suffix (`olu_<suffix>_wallet`) | Shop name |
+|---|---|
+| `saddle` / `nocturne` / `fern` | Saddle / Nocturne / Fern |
+| `relay` / `facet` / `letter` | Reed / Shuttle / Pullman |
+| `lune` / `loom` | Plume / Orbit |
+
+## Configuration and persistence
+
+- **Shop stock, prices, default position:** `boutique/config.lua`. Once the registry exists, move locations in the admin panel rather than editing its defaults.
+- **Wallet dimensions and color palette:** `atelier/styles.json`, `atelier/palette.json`. Camera and fold timings: `settings.lua`.
+- **Language:** the public NUI and catalogue are English. Lua prompts are keyed in `locales/en.json`; `zh.json` is included. Select a Lua locale via the replicated convar above, then restart the resource. Missing strings fall back to English.
+- **Data:** inventory metadata carries the wallet ID, packed documents and finish. Office locations, issuance counters and archived portraits live in the resource's server KVP store. Back up **both** the inventory database and server KVP store before migrating; changing resource name or deleting KVP data breaks archived-photo references.
+
+## Checking client cost
+
+Open F8 and enter `resmon 1`. Keep the same resolution, FPS cap, location, character and wallet contents for each comparison. Allow streaming to settle, then observe each state for 15 seconds: wallet closed; wallet open without touching the mouse; moving a card; closing back to the gameplay camera. Compare the **milliseconds** column for `olu_wallet`, not its percentage of all active resources. Repeat for a fold and a mechanical case; nearby customized wallets are a separate test. `resmon 0` hides the monitor.
+
+For a control check, reopen a wallet after inspecting a document, retake a portrait and return to inventory. A failed integration should not leave a camera or NUI focus behind. `/walletreset` releases the wallet's own view if a session has been interrupted.

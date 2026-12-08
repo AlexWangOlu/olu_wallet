@@ -1,0 +1,424 @@
+:root {
+  /* NUI is a cross-origin iframe. A dark root makes Chromium synthesize an opaque canvas. */
+  color-scheme: normal;
+  background: transparent;
+  --ink: #121212;
+  --card: #1c1c1c;
+  --line: #383838;
+  --mute: #b4b4b4;
+  --accent: #dcdcdc;
+  --white: #f2f2f2;
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  font-size: clamp(14px, 1.46vh, 24px);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--white);
+}
+#console, #atelier, #studioScene, #conversation, #confirm {
+  color-scheme: dark;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+#console,
+.photo {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  background: var(--ink);
+  border: 1px solid #555555;
+  border-radius: 1.7rem;
+  box-shadow: 0 2rem 7rem #00000099;
+}
+#console {
+  width: min(83vw, 78rem);
+  height: min(86vh, 52rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid var(--line);
+  gap: 1rem;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.12rem;
+  font-weight: 650;
+  letter-spacing: 0.055em;
+}
+.brand svg {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 30%;
+  background: var(--accent);
+  fill: none;
+  stroke: #2d2d2d;
+  stroke-width: 1.7;
+}
+nav {
+  background: #0b0b0b;
+  border: 1px solid var(--line);
+  padding: 0.25rem;
+  border-radius: 3em;
+  display: flex;
+}
+nav button,
+.round,
+.btn {
+  border: 0;
+  background: transparent;
+}
+nav button {
+  padding: 0.55rem 1.1rem;
+  border-radius: 3em;
+  color: var(--mute);
+}
+nav [aria-current='page'] {
+  background: #3b3b3b;
+  color: #ffffff;
+}
+.round {
+  border: 1px solid var(--line);
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  color: var(--mute);
+}
+.content {
+  overflow: auto;
+  padding: 1.65rem 2rem 2rem;
+  scrollbar-color: #5e5e5e transparent;
+}
+.heading,
+.row,
+footer,
+.sectionhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.heading {
+  margin-bottom: 1.1rem;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 2.2rem;
+  letter-spacing: -0.05em;
+}
+h2 {
+  font-size: 1.17rem;
+  font-weight: 600;
+}
+.btn {
+  border-radius: 2rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem;
+  background: #343434;
+  color: var(--white);
+  box-shadow: none;
+  font-weight: 550;
+  border: 1px solid #474747;
+}
+.btn:hover,
+.round:hover {
+  background: #464646;
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1e1e1e;
+}
+.btn.primary:hover {
+  background: #e9e9e9;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 0.85rem;
+}
+.box {
+  border: 1px solid var(--line);
+  border-radius: 1.35rem;
+  background: var(--card);
+  padding: 1.4rem;
+  min-width: 0;
+}
+.wide {
+  grid-column: 1/-1;
+}
+.volume {
+  background: radial-gradient(ellipse at 100% 0%, #404040, #1f1f1f 65%);
+}
+.number {
+  font:
+    500 4rem/1.22 'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.metrics {
+  display: flex;
+  gap: 1.2rem;
+  margin: 0.85rem 0 0;
+}
+.metrics span {
+  font-size: 0.9rem;
+  color: #cbcbcb;
+}
+.bar {
+  display: flex;
+  height: 0.35rem;
+  background: #454545;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.bar i:nth-child(1) {
+  background: var(--accent);
+}
+.bar i:nth-child(2) {
+  background: #a0a0a0;
+}
+.bar i:nth-child(3) {
+  background: #c7c7c7;
+}
+.sectionhead {
+  margin-bottom: 1rem;
+}
+.tag {
+  display: inline-flex;
+  border: 1px solid #525252;
+  color: #d0d0d0;
+  align-items: center;
+  border-radius: 2rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.88rem;
+}
+.muted,
+label,
+.empty,
+time {
+  color: var(--mute);
+}
+label {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+.field {
+  width: 100%;
+  padding: 0.68rem 0.8rem;
+  background: #131313;
+  border: 1px solid #3f3f3f;
+  border-radius: 0.7rem;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 0.7rem;
+  margin: 0.8rem 0;
+}
+.actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.rows > .row {
+  border-top: 1px solid var(--line);
+  padding: 0.8rem 0;
+}
+.rows > .row:last-child {
+  padding-bottom: 0;
+}
+.row > div {
+  min-width: 0;
+}
+.row strong,
+.row small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.row small {
+  color: var(--mute);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+.empty {
+  padding: 1.1rem 0;
+}
+.minor {
+  border: 0;
+  background: transparent;
+  color: #dddddd;
+  padding: 0.4rem 0.55rem;
+  border-radius: 2rem;
+}
+.minor:hover {
+  background: #383838;
+}
+.danger {
+  color: #c2c2c2;
+}
+.photo,
+dialog {
+  padding: 1.8rem;
+}
+.photo {
+  width: min(24rem, 90vw);
+  height: fit-content;
+  text-align: center;
+}
+.corner {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+}
+.frame {
+  width: 78%;
+  aspect-ratio: 1;
+  margin: 1.4rem auto 0.6rem;
+  border: 1px solid #949494;
+  padding: 0.45rem;
+  border-radius: 0.6rem;
+}
+.frame canvas {
+  width: 100%;
+  display: block;
+  background: #d8d8d8;
+}
+.photo p {
+  min-height: 1.5em;
+  color: var(--mute);
+}
+footer {
+  margin-top: 1.3rem;
+  justify-content: flex-end;
+}
+.photo footer {
+  justify-content: center;
+}
+dialog {
+  min-width: min(25rem, 90vw);
+  background: #262626;
+  color: var(--white);
+  border: 1px solid #585858;
+  border-radius: 1.2rem;
+}
+dialog::backdrop {
+  background: transparent;
+}
+dialog p {
+  color: var(--mute);
+  margin: 0.8rem 0;
+}
+dialog input {
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--ink);
+}
+#status {
+  position: fixed;
+  bottom: 3vh;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #282828;
+  border: 1px solid #6e6e6e;
+  padding: 0.7rem 1.2rem;
+  border-radius: 3em;
+}
+@media (max-width: 900px) {
+  #console {
+    width: 94vw;
+    height: 90vh;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .wide {
+    grid-column: auto;
+  }
+  header,
+  .content {
+    padding: 1rem;
+  }
+  .brand {
+    font-size: 1rem;
+  }
+  nav button {
+    padding: 0.5rem 0.7rem;
+  }
+}
+
+.spark {
+  text-align: right;
+}
+.spark small {
+  color: #cecece;
+  font-size: 0.83rem;
+}
+.weekly {
+  display: flex;
+  gap: 0.28rem;
+  align-items: flex-end;
+  height: 2.5rem;
+  justify-content: flex-end;
+  margin-bottom: 0.25rem;
+}
+.weekly i {
+  display: block;
+  background: #bebebe;
+  width: 0.7rem;
+  border-radius: 0.18rem 0.18rem 0 0;
+}
+.bar {
+  margin-top: 0.6rem;
+}
+/* LeiBox Fluid Tooltip, adapted from the vertical demo to a persistent horizontal rail. */
+header nav{position:relative;isolation:isolate;background:#080808}
+header nav .ft-tooltip{position:absolute;left:0;top:.25rem;bottom:.25rem;z-index:-1;border-radius:3rem;background:#2f2f2f;box-shadow:inset 0 1px 0 #ffffff21;pointer-events:none}
+header nav button,header nav [aria-current="page"]{background:transparent}
+header nav [aria-current="page"]{color:white}
+
+#siteEditor {width:min(33rem,90vw);max-height:85vh;overflow:auto}
+#siteForm {display:grid;gap:1rem} #siteForm fieldset {border:1px solid #393939;border-radius:12px;padding:.75rem;margin:0;min-width:0}
+#siteForm label {display:grid;gap:.25rem} #siteForm input {width:100%;min-width:0;box-sizing:border-box}
+.site-coords {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:.5rem}.site-flags {display:flex;gap:1rem;margin-bottom:.6rem} #siteForm .site-flags label {display:flex;align-items:center} #siteForm input[type=checkbox]{width:auto;accent-color:#aaa}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Document Registry</title>
+    <link rel="stylesheet" href="button.css" />
+    <link rel="stylesheet" href="studio.css" /><link rel="stylesheet" href="booth.css" />
+  <link rel="stylesheet" href="../../atelier/editor.css"><link rel="stylesheet" href="../../boutique/shop.css"></head>
+  <body>
+    <main id="console" hidden aria-label="Document Registry">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M5 7h17l5 5v13H5z M9 12h9 M9 16h13 M9 20h9" /></svg
+          >Document Registry
+        </div>
+        <nav aria-label="Administration">
+          <button data-tab="desk">Overview</button><button data-tab="stations">Locations</button
+          ><button data-tab="journal">Activity</button>
+        </nav>
+        <button data-act="close" class="round" aria-label="Close">×</button>
+      </header>
+      <section class="content">
+        <div class="heading">
+          <h1 id="heading">Overview</h1>
+          <button class="btn" data-act="refresh">↻ Refresh</button>
+        </div>
+        <div id="view"></div>
+      </section>
+    </main>
+    <section id="conversation" hidden aria-label="Registration desk"><div class="speaker" id="clerkTitle"></div><h2 id="speech"></h2><div id="answers" class="answers"></div></section>
+    <section id="studioScene" hidden aria-label="Portrait Studio"><div class="plate"><div class="plate-title"><b id="plateTitle"></b><span id="plateMeta"></span></div><img id="proofImage" alt="Current portrait" hidden><div class="sight" aria-hidden="true"></div></div>
+    <aside class="folio-tools"><h3 id="toolsTitle"></h3><div id="picker" class="picker"></div><button id="poseLock" data-booth="lock"></button>
+    <fieldset id="lens"><legend>Framing</legend><label>Horizontal<input id="pan" type="range" min="-80" max="80" value="0"></label><label>Height<input id="lift" type="range" min="-80" max="80" value="0"></label><label>Zoom<input id="zoom" type="range" min="75" max="150" value="100"></label><button type="button" id="centerLens">Recenter</button></fieldset></aside><div id="photoActions" class="photo-actions"></div><button class="round studio-exit" aria-label="Exit studio" data-booth="exit">×</button></section>
+    <div id="labStatus" role="status" hidden><i aria-hidden="true"></i>Developing portrait</div>
+<section id="atelier" hidden aria-label="Wallet Atelier"><div class="at-desk"><div class="at-heading"><div><span>MARLOW / PERSONAL ATELIER</span><h1 id="at-title">Wallet Atelier</h1></div><button id="at-close" aria-label="Discard changes">×</button></div>
+<div class="at-layout"><div class="at-display"><div class="at-cover" id="at-cover"><canvas id="at-canvas" width="512" height="512"></canvas><img id="at-trim" alt=""><i id="at-position" hidden></i></div><div id="at-view" hidden></div><p id="at-caption">Cover · Drag artwork to position it</p></div><div class="at-controls"><nav id="at-tabs" aria-label="Customization"></nav><section id="at-fields"></section></div></div>
+<footer><button id="at-reset">Reset to original</button><div><button id="at-cancel">Cancel</button><button id="at-hold">Save and hold</button><button id="at-save">Save changes</button></div></footer></div></section>
+    <section id="boutique" aria-label="Marlow Leather Goods" hidden></section>
+    <dialog id="confirm">
+      <form method="dialog">
+        <h2 id="question"></h2>
+        <p id="detail"></p>
+        <input id="entry" maxlength="32" autocomplete="off" aria-label="Office name" hidden />
+        <footer>
+          <button value="cancel" class="btn" formnovalidate>Cancel</button
+          ><button id="yes" value="yes" class="btn primary">Confirm</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="siteEditor" aria-labelledby="siteTitle"><form method="dialog" id="siteForm">
+      <h2 id="siteTitle">Location settings</h2>
+      <label>Location name<input name="siteName" required maxlength="32"></label>
+      <fieldset><legend>NPC Position</legend><div class="site-coords">
+<label>X<input type="number" name="x" required step="any" min="-16000" max="16000"></label><label>Y<input type="number" name="y" required step="any" min="-16000" max="16000"></label><label>Z<input type="number" name="z" required step="any" min="-1000" max="3000"></label><label>Heading °<input type="number" name="h" required step="any" min="0" max="360"></label></div></fieldset>
+      <fieldset><legend>Map blip</legend><div class="site-flags"><label><input type="checkbox" name="enabled"> Show blip</label><label><input type="checkbox" name="shortRange"> Short range only</label></div>
+      <label>Blip label<input name="label" maxlength="32" placeholder="Use location name"></label>
+      <div class="site-coords"><label>Sprite ID<input name="sprite" type="number" min="1" max="999" required list="mapSprites"></label><label>Color ID<input name="colour" type="number" min="0" max="85" required></label><label>Scale<input name="scale" type="number" min="0.2" max="2" step="any" required></label></div>
+      <datalist id="mapSprites"><option value="52">Shop</option><option value="73">Clothing</option><option value="184">Camera</option><option value="475">Office</option><option value="525">Registry</option></datalist></fieldset>
+      <footer><button type="button" id="cancelSite" class="btn">Cancel</button><button value="yes" class="btn primary">Save settings</button></footer>
+    </form></dialog>
+    <div id="status" role="status" hidden></div>
+
+    <script src="navigation.js" defer></script>
+    <script src="views.js" defer></script>
+    <script src="../../docs/looks.js" defer></script>
+    <script src="booth.js" defer></script>
+    <script src="studio.js" defer></script>
+    <script src="../../atelier/art.js" defer></script><script src="../../atelier/press/three.min.js" defer></script><script src="../../atelier/ink.js" defer></script><script src="../../atelier/view3d.js" defer></script><script src="../../atelier/street.js" defer></script><script src="../../atelier/editor.js" defer></script><script src="../../boutique/shop.js" defer></script><script src="portrait.js" defer></script></body>
+</html>

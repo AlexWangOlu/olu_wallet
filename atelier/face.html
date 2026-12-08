@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><style>*{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas width="512" height="512"></canvas><script src="art.js"></script><script>
+let model;const repaint=()=>model&&AtelierArt.draw(document.querySelector('canvas'),model.finish,model.style);window.addEventListener('message',e=>{if(e.data?.finish){model=e.data;repaint();const epoch=model.epoch;requestAnimationFrame(()=>fetch('https://olu_wallet/atelierPainted',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({epoch})}))}});AtelierArt.grain.addEventListener('load',repaint);fetch('https://olu_wallet/atelierSurfaceReady',{method:'POST',body:'{}',headers:{'Content-Type':'application/json'}});
+</script>
