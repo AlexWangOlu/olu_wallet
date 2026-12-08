@@ -1,3 +1,5 @@
+[OLU Wallet](../README.md) &nbsp; / &nbsp; Operator guides
+
 # Installation
 
 Start with a working Qbox server using OneSync, `ox_inventory`, `ox_target` and `ox_lib`. Keep its existing framework/database startup order. The FXServer `yarn` resource installs the two pinned, server-side image codecs on first start; no NUI build step is needed.
@@ -35,3 +37,22 @@ ensure olu_wallet
 Open F8 and enter `resmon 1`. Keep the same resolution, FPS cap, location, character and wallet contents for each comparison. Allow streaming to settle, then observe each state for 15 seconds: wallet closed; wallet open without touching the mouse; moving a card; closing back to the gameplay camera. Compare the **milliseconds** column for `olu_wallet`, not its percentage of all active resources. Repeat for a fold and a mechanical case; nearby customized wallets are a separate test. `resmon 0` hides the monitor.
 
 For a control check, reopen a wallet after inspecting a document, retake a portrait and return to inventory. A failed integration should not leave a camera or NUI focus behind. `/walletreset` releases the wallet's own view if a session has been interrupted.
+
+**Regression reference.** In the [client harness](../tests/client.lua), 120 stationary frames on Fern went from 2,160 native pose writes to zero; on Orbit, from 1,440 to zero. Input and animation still update each frame. These are call counts, not measured milliseconds or a guarantee for a particular server.
+
+## Resource map
+
+| Path | Responsibility |
+|:--|:--|
+| `config/` | Shop defaults, registry settings and client interaction. |
+| `client/` | Wallet sessions, palm placement, hit tests and camera transitions. |
+| `server/` | Inventory, purchases, issuance, portrait processing and persistence. |
+| `shared/` | Catalogue, palettes and data used by both sides. |
+| `web/` | In-game NUI, cover painter, meshes, sticker library and textures. |
+| `stream/` | FiveM drawables, animation dictionaries and archetypes. |
+
+`images/` and `docs/index.html` are stable addresses for inventory icons and embedded readers. `docs/showroom.html` is the separate public gallery; it is not a FiveM entry point.
+
+**Upgrading from 1.0.x:** replace the resource folder, retain the inventory and KVP data, and reapply operator settings under `config/`. No SQL migration is required.
+
+[Next: portraits and card readers →](integrations.md)

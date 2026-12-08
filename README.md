@@ -1,47 +1,44 @@
-# Marlow Wallet
+# OLU Wallet · The Marlow Collection
 
-Eight pocket wallets for FiveM and Qbox. A saddle bifold opens at the spine; a card fan turns on a pin. Both carry the same character's documents without asking the player to use them the same way.
+An in-hand wallet system for FiveM, built for Qbox. Unfold a bifold, pull a drawer or fan cards around a brass pin. The mechanism changes with the wallet; the documents inside belong to the character.
 
-![Three leather wallets folding open and closed: Saddle, Nocturne and Fern](docs/media/folds.gif)
+**[Explore the 3D showroom ↗](https://alexwangolu.github.io/olu_wallet/docs/showroom.html)** &nbsp; · &nbsp; **[Download the resource](https://github.com/AlexWangOlu/olu_wallet/releases/latest)** &nbsp; · &nbsp; [Installation guide](docs/setup.md)
 
-**[Download the resource](https://github.com/AlexWangOlu/olu_wallet/releases/latest)** · [Installation](docs/setup.md) · [Portraits & card readers](docs/integrations.md)
+[![Eight 3D wallet studies opening and closing: Saddle, Nocturne, Fern, Reed, Shuttle, Pullman, Plume and Orbit.](docs/media/collection.webp)](https://alexwangolu.github.io/olu_wallet/docs/showroom.html)
 
-### In hand
+*01 / Construction.* Saddle, Nocturne and Fern open along stitched folds. Reed spreads into pleats; Shuttle lifts a stack of cards from a sleeve. Pullman draws out like a miniature trunk. Plume parts at the clasp, and Orbit turns on a single pivot. Select any piece in the showroom to rotate it and compare the open and closed profiles.
 
-![Fern trifold in a player's hands, captured in FiveM](docs/media/in-hand.jpg)
+## At the finishing bench
 
-Use the wallet in your inventory. Drag from an exposed card, not from the center of the screen. The top edge opens its reader; the bottom edge returns the item to your inventory. For cash, the lower-left edge drops it and the lower-right edge lets you choose a nearby recipient. Release inside the wallet to put the card back. Right-click or press Backspace to return to the gameplay camera and pocket the wallet.
+![A skate sticker settles onto a Saddle bifold. Lowercase gold lettering reads “olu wallet”; the cover turns to show the finished surface.](docs/media/finishing-bench.webp)
 
-### The collection
+*02 / Surface.* The Saddle study pairs **Kickflip Kid** by [snoopingasusual](https://openclipart.org/detail/274693/skater) with a small gold-foil mark below the maker’s stamp. The decal and lettering sit on the model, not on the camera.
 
-| Style | Construction | Style | Construction |
-|:--|:--|:--|:--|
-| Saddle | Horizontal bifold | Reed | Pleated accordion |
-| Nocturne | Long wallet | Shuttle | Sliding card case |
-| Fern | Three-panel fold | Pullman | Pull-out drawer |
-| Plume | Clasp purse | Orbit | Pivoting card fan |
+At the boutique, choose the outer leather and lining separately. Position a sticker, draw a mark, import a small image or set the lettering. The finish stays with that inventory item. Nearby players see the same wallet when its owner takes it out.
 
-**At the boutique.** Buy a wallet or bring your own. Choose the leather and lining separately, position foil lettering and place stickers on the model. The press also accepts small custom images, freehand drawings and stitched text. A finish belongs to the inventory item; nearby players see its appearance while it is held.
+## In the player’s hands
 
-**At the registry.** Speak to the registrar with `ox_target`. Collect a state ID, driver license or social registry card. A portrait can be taken before issue; its print stays with the document when it changes hands. Each wallet stores one document of each type. Cash is read from inventory, not from a second balance.
+![A player holding the open Fern trifold in FiveM.](docs/media/in-hand.jpg)
 
-**For the operator.** `/walletadmin` manages counters, clerks, names and map markers. `/walletphoto` lets each player choose an installed portrait provider. The built-in document reader and GTA headshot path work without a separate ID-card or mugshot resource.
+*03 / Field capture.* Actual FiveM gameplay. Start a drag on an exposed card or note; releasing over the wallet puts it back.
 
-### Frame budget
-
-Input and animation still update each frame. Stationary covers, cards and cash skip redundant native transform writes. In the [client regression test](tests/client.lua), 120 stationary frames went from **2,160 to 0** pose writes on Fern and **1,440 to 0** on Orbit. These are counted native calls in a harness, not a promise of a particular `resmon` time. See [how to measure on your server](docs/setup.md#checking-client-cost).
-
-[Sticker sources and credits](web/stickers/CREDITS.md) · [Third-party notices](NOTICE.md)
-
-### Resource layout
-
-| Folder | Responsibility |
+| Gesture | Result |
 |:--|:--|
-| `config/` | Operator settings: shop, registry and client interaction. |
-| `client/` | `main.lua` owns the wallet session; `rig.lua` handles palm placement and hit tests. |
-| `server/` | Inventory, purchases and document issuance. Never sent as NUI files. |
-| `shared/` | Validated catalogue and data used by both sides. |
-| `web/` | NUI pages; textures, stickers, meshes and vendor files are grouped by asset type. |
-| `stream/` | FiveM drawables, animation dictionaries and archetypes. |
+| Drag a document to the top edge | Inspect the document. |
+| Drag a document to the bottom edge | Return it to the player’s inventory. |
+| Drag cash to the lower left or lower right | Drop the cash, or choose a nearby recipient. |
+| Right-click or press Backspace | Return to the gameplay camera while the character puts the wallet away. |
 
-`images/` and `docs/index.html` are stable addresses for inventory icons and embedded document readers. For 1.0.x upgrades, replace the **resource folder**, not your KVP or inventory data; retain your settings and reapply them under `config/`. No SQL migration.
+**From the registry to the pocket.** Target a registrar to obtain a state ID, driver license or social registry card. A portrait taken before issue stays with the document when it changes hands. Each wallet holds one of each document type; cash comes from inventory rather than a separate wallet balance.
+
+## Server operator’s desk
+
+| Start here | What you’ll find |
+|:--|:--|
+| [Install and configure](docs/setup.md) | Resource order, item definitions, English prompts, shop and registry placement, upgrading and backups. |
+| [Choose a portrait or card reader](docs/integrations.md) | Native headshots, `MugShotBase64`, `uz_MugShot` and the optional `bl_idcard` adapter. No external reader is required. |
+| [Measure client cost](docs/setup.md#checking-client-cost) | A repeatable `resmon` comparison and stationary-pose regression figures. |
+| [Resource map](docs/setup.md#resource-map) | Where the FiveM scripts, shared catalogue, interface and streamed models live. |
+| [Asset notices](NOTICE.md) | Third-party licenses and individual sticker credits. |
+
+**Runtime:** Qbox · OneSync · `ox_inventory` · `ox_target` · `ox_lib`. The browser showroom runs separately; its page and films are not loaded by the game.
