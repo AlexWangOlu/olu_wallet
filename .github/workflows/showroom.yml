@@ -7,7 +7,14 @@ on:
       - 'docs/showroom.*'
       - 'docs/media/collection.webp'
       - 'shared/styles.json'
-      - 'web/**'
+      - 'web/meshes/*.mesh'
+      - 'web/textures/*grain.png'
+      - 'web/stickers/sp274693.png'
+      - 'web/stickers/CREDITS.md'
+      - 'web/vendor/three*'
+      - 'web/art.js'
+      - 'web/ink.js'
+      - 'web/view3d.js'
       - '.github/workflows/showroom.yml'
 concurrency:
   group: pages
@@ -17,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -39,6 +47,18 @@ jobs:
           printf '%s\n' '<!doctype html><html lang="en"><meta charset="utf-8"><title>OLU Wallet</title><meta http-equiv="refresh" content="0;url=docs/showroom.html"><a href="docs/showroom.html">Enter the showroom</a></html>' > _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: showroom-${{ github.run_attempt }}
           path: _site
+      - name: Wait for the uploaded site to be indexed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].name' | grep -Fxq "showroom-$GITHUB_RUN_ATTEMPT"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
       - uses: actions/deploy-pages@v4
         id: publish
+        with:
+          artifact_name: showroom-${{ github.run_attempt }}
