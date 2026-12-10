@@ -3,7 +3,7 @@ game 'gta5'
 
 name 'olu_wallet'
 description 'Marlow Wallet | Leather atelier and document registry for FiveM'
-version '1.2.1'
+version '1.2.2'
 
 ui_page 'web/index.html'
 
@@ -53,6 +53,7 @@ client_scripts {
 }
 
 server_scripts {
+    'server/startup.lua',
     'server/framework.lua',
     'server/pocket.lua',
     'server/scatter.lua',

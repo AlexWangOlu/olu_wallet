@@ -28,6 +28,7 @@ ensure olu_wallet
 
 ## Configuration and persistence
 
+- **Startup and update checks.** The server console prints the OLU banner and installed version on each resource start. It checks the latest official GitHub release once and prints its URL when an update is available. To skip the network request, add `set olu_wallet:checkUpdates 0` to `server.cfg` before `ensure olu_wallet`.
 - **Shop stock, prices, default position:** `config/boutique.lua`. Once the registry exists, move locations in the admin panel rather than editing its defaults.
 - **Wallet dimensions and color palette:** `shared/styles.json`, `shared/palette.json`. Camera and fold timings: `config/client.lua`.
 - **Language:** the public NUI and catalogue are English. Lua prompts are keyed in `locales/en.json`; `zh.json` is included. Select a Lua locale via the replicated convar above, then restart the resource. Missing strings fall back to English.

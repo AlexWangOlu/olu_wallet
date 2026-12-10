@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.2 · 2026-12-10
+
+### 中文
+
+- 启动或重启 `olu_wallet` 时，FXServer 控制台显示彩色 OLU ASCII 横幅和已安装的版本号。
+- 服务端在每次资源启动时异步检查一次 GitHub 正式版。有更新时显示 `UPDATE AVAILABLE`、版本号和 Release 地址，版本一致时显示 `UP TO DATE`。玩家进服、打开钱包和每帧渲染都不会触发检查。
+- GitHub 无法访问或超过 10 秒未响应时，控制台提示检查不可用，钱包继续运行。可在 `server.cfg` 的 `ensure olu_wallet` 前添加 `set olu_wallet:checkUpdates 0` 关闭联网检查并保留横幅。
+
+### English
+
+- Starting or restarting the resource prints a colored OLU ASCII banner and the installed version in the FXServer console.
+- One asynchronous server-side request checks the latest official GitHub release per resource start. An available update prints the version and release URL. Joining the server, opening a wallet and rendering frames do not trigger checks.
+- If GitHub is unreachable or takes over 10 seconds, the console reports that the check is unavailable. Wallet startup proceeds independently. Add `set olu_wallet:checkUpdates 0` before `ensure olu_wallet` to disable the request and keep the banner.
+
 ## 1.2.1 · 2026-12-10
 
 ### 中文
