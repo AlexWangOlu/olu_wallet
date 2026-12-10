@@ -28,6 +28,8 @@ ensure olu_wallet
 
 ## Configuration and persistence
 
+- **Interaction hints.** In `config/client.lua`, set `WalletSettings.hints` to `builtin` (default), `ox_lib` (TextUI), or `olu_lib` (shared side hints). The default includes the font and renderer. If the selected resource is unavailable, the wallet uses its built-in hints. Players can change gameplay shortcuts under Settings → Key Bindings → FiveM. Mouse gestures inside focused menus follow their UI controls.
+
 - **Startup and update checks.** The server console prints the OLU banner and installed version on each resource start. It checks the latest official GitHub release once and prints its URL when an update is available. To skip the network request, add `set olu_wallet:checkUpdates 0` to `server.cfg` before `ensure olu_wallet`.
 - **Shop stock, prices, default position:** `config/boutique.lua`. Once the registry exists, move locations in the admin panel rather than editing its defaults.
 - **Wallet dimensions and color palette:** `shared/styles.json`, `shared/palette.json`. Camera and fold timings: `config/client.lua`.

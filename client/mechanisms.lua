@@ -83,7 +83,7 @@ end
 function M.wheel()
     -- 14/15: weapon wheel next/prev. 16/17 and 37 share the same keys; suppress them without counting twice.
     for _,c in ipairs({14,15,16,17,37})do DisableControlAction(0,c,true) end
-    return IsDisabledControlJustPressed(0,15) and 1 or IsDisabledControlJustPressed(0,14) and -1 or 0
+    return WalletHints.pressed('wallet','up') and 1 or WalletHints.pressed('wallet','down') and -1 or 0
 end
 function M.openInput(s,step,held,pressed)
     local fit=s.design.mech.fit;local mx,my=s.mx,s.my

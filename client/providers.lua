@@ -44,13 +44,11 @@ elseif not WalletProviders.target then
             end
             if best then
                 wait = 0
-                BeginTextCommandDisplayHelp("STRING")
-                AddTextComponentSubstringPlayerName("~INPUT_CONTEXT~ " .. best.label)
-                EndTextCommandDisplayHelp(0, false, false, -1)
-                if IsControlJustReleased(0, 38) then
+                WalletHints.show('site','site','talk',best.label)
+                if WalletHints.pressed('site','use') then
                     best.onSelect()
                 end
-            end
+            else WalletHints.show('site',nil) end
             Wait(wait)
         end
     end)
@@ -149,18 +147,7 @@ lib.notify = function(d)
     AddTextComponentSubstringPlayerName(d.description or "")
     EndTextCommandThefeedPostTicker(false, false)
 end
-local hint
-lib.isTextUIOpen = function()
-    return hint ~= nil, hint
-end
-lib.showTextUI = function(t)
-    hint = t
-    SendNUIMessage({ walletHint = t })
-end
-lib.hideTextUI = function()
-    hint = nil
-    SendNUIMessage({ walletHint = false })
-end
+
 local form, seq, contexts = nil, 0, {}
 local function finish(value)
     if not form then

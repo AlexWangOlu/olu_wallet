@@ -4,7 +4,7 @@ local function notify(msg,ok) lib.notify({description=msg,type=ok and 'success' 
 function P.busy()return session~=nil end
 local function clear(s)
     if not s or session~=s then return end
-    session=nil;camera.release(s)
+    session=nil;WalletHints.show('studio',nil);camera.release(s)
     if s.dict then RemoveAnimDict(s.dict);s.dict=nil end
     if s.token then TriggerServerEvent('olu_wallet:studio:leave',s.token) end
     if s.focus then SetNuiFocus(false,false) end;SendNUIMessage({studio='close'})
@@ -13,6 +13,8 @@ function P.stationClosed(id)if session and session.station==id then clear(sessio
 local function available()return not session and IsGameplayCamRendering() and not IsNuiFocused() and not LocalPlayer.state.invOpen and not exports.olu_wallet:isViewingWallet() and not IsEntityDead(PlayerPedId()) end
 local function screen(s,mode,data)
     s.mode=mode;if not s.focus then SetNuiFocus(true,true);s.focus=true end
+    local titles={dialogue='registrar',live='portrait',proof='proof'}
+    WalletHints.show('studio',titles[mode],'chooseUI exitUI')
     SendNUIMessage({studio=mode,data=data,lang=WalletLanguage})
 end
 local function live(s)
@@ -64,7 +66,7 @@ local function command(s,a)
         s.pan,s.lift,s.zoom=a.pan,a.lift,a.zoom;s.width=nil;camera.frame(s);return true
     elseif a.op=='shutter' and s.mode=='live' then
         if s.retryAt and GetGameTimer()<s.retryAt then return false,WalletL('flash_recharging') end
-        s.mode='exposing';s.seq=s.seq+1;s.retryAt=GetGameTimer()+5200;s.shotEnds=GetGameTimer()+38000
+        WalletHints.show('studio',nil);s.mode='exposing';s.seq=s.seq+1;s.retryAt=GetGameTimer()+5200;s.shotEnds=GetGameTimer()+38000
         s.width=nil;camera.frame(s);SendNUIMessage({studio='exposing'})
         Wait(80);if session==s then TriggerServerEvent('olu_wallet:studio:shutter',s.token,s.seq,s.mood,WalletPortrait.provider()) end;return true
     elseif a.op=='retake' and s.mode=='proof' then live(s);return true

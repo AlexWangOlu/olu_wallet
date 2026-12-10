@@ -22,6 +22,7 @@ export function Editor({ data: m }) {
     [opened, flipState] = useState(false),
     [ok, loaded] = useState(false),
     [busy, wait] = useState(false),
+    [confirming, setConfirming] = useState(false),
     [msg, note] = useState(""),
     [, tick] = useState(0);
   const refresh = () => tick((x) => x + 1),
@@ -52,6 +53,18 @@ export function Editor({ data: m }) {
       id;
   const serial = () => JSON.stringify(packed(f)),
     initial = useRef(serial());
+  const hintRevision = useRef(0);
+  let hintStep = "loaded";
+  if (busy || confirming) hintStep = "hidden";
+  else if (step === "text") hintStep = f.text ? "lettering" : "empty";
+  else if (ok && (step !== "stick" || orbit)) hintStep = "orbit";
+  else if (ok && asset) hintStep = "place";
+  else if (ok && b?.pose) hintStep = "selected";
+  else if (ok && f.layers.length) hintStep = "layer";
+  else if (ok) hintStep = "stickers";
+  useEffect(() => {
+    send("atelierHints", { session: m.session, step: hintStep, revision: ++hintRevision.current }).catch(() => {});
+  }, [hintStep, m.session]);
   function begin() {
     before.current ??= serial();
   }
@@ -126,6 +139,7 @@ export function Editor({ data: m }) {
   function close() {
     if (lock.current) return;
     if (serial() !== initial.current) {
+      setConfirming(true);
       confirm.current.showModal();
       return;
     }
@@ -211,7 +225,7 @@ export function Editor({ data: m }) {
     }
     arm(id);
     spin(false);
-    note(t("Tap a panel to place the sticker.", "点选包面，放置贴纸。"));
+    note("");
   }
   function place(id, h) {
     if (!h || !id || f.layers.length >= 6) return;
@@ -507,14 +521,6 @@ export function Editor({ data: m }) {
             </div>
             {step === "stick" ? (
               <div id="layers">
-                {!f.layers.length && (
-                  <span className="sub">
-                    {t(
-                      "Choose a sticker, then tap the leather.",
-                      "选择贴纸，再点选包面。",
-                    )}
-                  </span>
-                )}
                 {f.layers.map((l, i) => (
                   <button
                     className="layer"
@@ -533,16 +539,7 @@ export function Editor({ data: m }) {
                   </button>
                 ))}
               </div>
-            ) : (
-              <p className="sub">
-                {step === "text"
-                  ? t(
-                      "Drag the lettering to position it.",
-                      "按住文字调整位置。",
-                    )
-                  : t("Drag to inspect the finish.", "拖动钱包查看效果。")}
-              </p>
-            )}
+            ) : null}
           </div>
         </section>
         <aside>
@@ -778,7 +775,7 @@ export function Editor({ data: m }) {
           )}
         </div>
       </footer>
-      <dialog ref={confirm}>
+      <dialog ref={confirm} onClose={() => setConfirming(false)}>
         <p>{t("Discard these changes?", "放弃本次修改？")}</p>
         <div className="actions">
           <button onClick={() => confirm.current.close()}>

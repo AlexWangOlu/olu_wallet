@@ -1,7 +1,7 @@
 local B=WalletBoutique;local clerk,desk,blip,point,site;local generation=0;local version=0;local option='olu_wallet:boutique:talk'
 B.busy=function()return desk~=nil end
 local function close(s)
-    if not s or desk~=s then return end;desk=nil;WalletStudioCamera.release(s);if s.focus then SetNuiFocus(false,false) end;SendNUIMessage({boutique='close'})
+    if not s or desk~=s then return end;desk=nil;WalletHints.show('shop',nil);WalletStudioCamera.release(s);if s.focus then SetNuiFocus(false,false) end;SendNUIMessage({boutique='close'})
 end
 local function leave()
     version=version+1;close(desk);if clerk and DoesEntityExist(clerk) then if not WalletProviders.target or GetResourceState('ox_target')=='started' then WalletTarget:removeLocalEntity(clerk,option) end;DeleteEntity(clerk) end;clerk=nil
@@ -13,9 +13,18 @@ local function talk()
     for _=1,8 do if not IsNuiFocused() then break end;Wait(25) end
     if desk or not clerk or IsNuiFocused() or not IsGameplayCamRendering() or exports.olu_wallet:isViewingWallet() then return end
     local s={actor=clerk,ped=PlayerPedId(),ends=GetGameTimer()+115000};desk=s
-    local ran,err=xpcall(function()local key=lib.callback.await('olu_wallet:boutique:enter',false);if desk~=s then return end;if not key or IsNuiFocused() then return close(s) end;s.key=key;WalletStudioCamera.dialogue(s);s.focus=true;SetNuiFocus(true,true);SendNUIMessage({boutique='enter',lang=GetConvar('olu_wallet:locale','en'),title=site.name,order=B.order,prices=B.prices,styles=WalletAtelier.styles,owned=owned()}) end,debug.traceback)
+    local ran,err=xpcall(function()local key=lib.callback.await('olu_wallet:boutique:enter',false);if desk~=s then return end;if not key or IsNuiFocused() then return close(s) end;s.key=key;WalletStudioCamera.dialogue(s);s.focus=true;SetNuiFocus(true,true);SendNUIMessage({boutique='enter',session=s.key,lang=GetConvar('olu_wallet:locale','en'),title=site.name,order=B.order,prices=B.prices,styles=WalletAtelier.styles,owned=owned()}) end,debug.traceback)
     if not ran then close(s);print('[wallet boutique] '..err) end
 end
+RegisterNUICallback('boutiqueHints',function(b,cb)
+    if type(b)=='table' and type(b.revision)=='number' and desk and desk.key==b.session and (not desk.hintRevision or b.revision>desk.hintRevision) then
+        desk.hintRevision=b.revision
+        if b.step=='talk' then WalletHints.show('shop','merchant','chooseUI exitUI')
+        elseif b.step=='catalog' then WalletHints.show('shop','shopping','chooseUI returnUI')
+        else WalletHints.show('shop',nil) end
+    end
+    cb(true)
+end)
 local function sync(row)
     generation=generation+1;site=row;blip=WalletMap.apply(blip,row)
     local p=row and row.pos;local coords=p and vector3(p.x,p.y,p.z)

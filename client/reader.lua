@@ -82,7 +82,7 @@ local function touch(s)
 	SetMouseCursorActiveThisFrame()
 	DisableControlAction(0, 1, true)
 	DisableControlAction(0, 2, true)
-	if not (IsDisabledControlJustPressed(0, 24) or IsDisabledControlJustPressed(0, 237)) then
+	if not WalletHints.pressed('reader','primary') then
 		return
 	end
 	local origin, dir = GetWorldCoordFromScreenCoord(GetDisabledControlNormal(0, 239), GetDisabledControlNormal(0, 240))
@@ -137,6 +137,7 @@ local function close(s)
 	if not s or s ~= session then
 		return
 	end
+	WalletHints.show('reader',nil)
 	session = nil
 	if s.visible then
 		LocalPlayer.state:set("oluWalletReader", false, true)
@@ -522,12 +523,20 @@ local function open(training, entry)
 				close(s)
 				break
 			end
+			local actions='readerStow'
+			if s.focus then
+				actions=s.state.presented and not s.busy and 'tap aim readerStow' or 'tap readerStow'
+			elseif s.aim then
+				actions=s.raised and 'lower readerStow' or 'aim readerStow'
+			end
+			WalletHints.show('reader',s.aim and 'aiming' or 'reading',actions)
+			if not IsUsingKeyboard(0) and WalletHints.pressed('reader','readerBack') then close(s);break end
 			local o = s.obj
 			DisablePlayerFiring(PlayerId(), true)
 			for _, k in ipairs({ 24, 25, 37, 140, 141, 142, 257, 237, 238 }) do
 				DisableControlAction(0, k, true)
 			end
-			local held = IsDisabledControlPressed(0, 25) or IsDisabledControlPressed(0, 238)
+			local held = WalletHints.held('reader','secondary')
 			if not held then
 				s.untilRelease = false
 			end
@@ -667,9 +676,6 @@ RegisterNUICallback("readerAction", function(b, cb)
 				end
 				s.aim = true
 				panel(s, false)
-				note(
-					WalletL("reader_hold_right_mouse_and_frame_the_presented_card_backspace_to_stow")
-				)
 			end
 		end)
 	end)

@@ -221,6 +221,7 @@ end
 function Wait(ms)
     coroutine.yield(ms)
 end
+WalletHints={show=function()end,pressed=function(owner,id)return owner=='site' and id=='use' end}
 WalletProviders.targetName = "builtin"
 dofile("client/providers.lua")
 selected = false

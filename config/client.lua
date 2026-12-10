@@ -1,4 +1,5 @@
 WalletSettings = {
+    hints='builtin', -- builtin | ox_lib | olu_lib; optional providers fall back to the built-in rail.
     -- Fractions of viewport height. Keep 0 < enter < release <= depth.
     edges={depth=.175,enter=.108,release=.14,minDrag=.065,cashSeam=.035},
     hands='olu_wallet_grip_v3',

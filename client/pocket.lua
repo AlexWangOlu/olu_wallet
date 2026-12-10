@@ -83,14 +83,13 @@ end)
 CreateThread(function()
     while true do
         if nearest and spots[nearest] and not IsNuiFocused() and IsGameplayCamRendering() then
-            BeginTextCommandDisplayHelp("STRING")
-            AddTextComponentSubstringPlayerName(en and "~INPUT_CONTEXT~ Pick up cash" or "~INPUT_CONTEXT~ 拾取现金")
-            EndTextCommandDisplayHelp(0, false, false, -1)
-            if IsControlJustReleased(0, 38) then
+            WalletHints.show('cash','ground','collect')
+            if WalletHints.pressed('cash','use') then
                 lib.callback.await("olu_wallet:pocket:pickup", false, nearest)
             end
             Wait(0)
         else
+            WalletHints.show('cash',nil)
             Wait(180)
         end
     end

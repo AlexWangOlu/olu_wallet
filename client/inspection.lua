@@ -5,6 +5,7 @@ local function T(a, b)
 end
 local function close()
     generation = generation + 1
+    WalletHints.show("credential",nil)
     if focus then
         SetNuiFocus(false, false)
         focus = false
@@ -31,6 +32,7 @@ RegisterNetEvent("olu_wallet:inspect:read", function(r, self)
         return
     end
     focus = true
+    WalletHints.show("credential","card","exitUI")
     SetNuiFocus(true, true)
     SendNUIMessage({ credential = { record = r, own = true, labels={flip=WalletL("card_flip"),show=WalletL("card_present"),exit=WalletL("card_stow")}, zh = zh ~= nil } })
     SetTimeout(44000, function()

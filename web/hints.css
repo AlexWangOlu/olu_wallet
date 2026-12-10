@@ -1,0 +1,26 @@
+@font-face {
+  font-family: "Instant Round";
+  src: url("instant-round.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+#wallet-controls {
+  position: fixed; left: clamp(14px,2.8vw,68px); top: 50%; transform: translateY(-50%);
+  z-index: 1001; isolation: isolate; pointer-events: none; user-select: none;
+  display: grid; grid-template-columns: max-content max-content; align-items: center;
+  gap: clamp(4px,.8vh,9px) 10px; color: white;
+  font: 700 clamp(14px,1.85vh,21px)/1.12 "Instant Round","Microsoft YaHei UI",sans-serif;
+  text-shadow: 0 1px 3px #000,0 0 7px #000b;
+}
+#wallet-controls[hidden] { display:none; }
+#wallet-controls::before {
+  content:""; position:absolute; inset:-13px -12px -13px -25px; z-index:-1;
+  background:linear-gradient(90deg,#0005,transparent); border-radius:16px;
+}
+#wallet-controls .wc-title {grid-column:1/-1;font-size:clamp(12px,1.45vh,16px);margin-bottom:3px;}
+#wallet-controls .wc-keys {display:flex;align-items:center;gap:4px;font-size:12px;}
+#wallet-controls kbd {
+  display:inline-grid;place-items:center;box-sizing:border-box;min-width:24px;height:clamp(21px,2.7vh,30px);
+  padding:0 7px;border-radius:7px;background:#fcfcfc;color:#1c1c1c;white-space:nowrap;
+  font:700 clamp(11px,1.45vh,16px)/1 "Instant Round","Microsoft YaHei UI",sans-serif;
+  text-shadow:none;box-shadow:0 1px 1px #0006;
+}

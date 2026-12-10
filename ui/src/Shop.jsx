@@ -11,6 +11,11 @@ export function Shop({ data: m }) {
     rows = buy ? m.order.map((kind) => ({ kind })) : m.owned,
     row = rows[i];
   const cash = (n) => "$" + new Intl.NumberFormat("en-US").format(n);
+  const hintRevision = useRef(0);
+  const hintStep = busy ? "hidden" : route === "talk" ? "talk" : "catalog";
+  useEffect(() => {
+    send("boutiqueHints", { session: m.session, step: hintStep, revision: ++hintRevision.current }).catch(() => {});
+  }, [hintStep, m.session]);
   function nav(to) {
     go(to);
     select(0);

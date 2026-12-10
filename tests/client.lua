@@ -32,7 +32,7 @@ function FreezeEntityPosition(p,on) assert(p==actorId and on) end
 function SetBlockingOfNonTemporaryEvents()end;function SetEntityInvincible()end
 function SetEntityCoordsNoOffset()end;function SetEntityHeading()end;function GetEntityHeading()return 0 end
 function PlayerId()return 0 end
-function joaat(s)return s end
+function joaat(s)if s:match('^%+') or s=='olu_reader_stow' then local hash=0;for i=1,#s do hash=hash*31+s:byte(i) end;return hash end;return s end
 function GetSelectedPedWeapon()return 'WEAPON_UNARMED' end
 function DoesEntityExist(e)return e==1 or alive[e] end
 function IsEntityDead()return dead end
@@ -63,12 +63,18 @@ for _,n in ipairs({'IsPedInAnyVehicle','IsPedFalling','IsPedSwimming','IsPedCuff
 for _,n in ipairs({'IsModelInCdimage','IsModelValid','HasModelLoaded','HasAnimDictLoaded','IsEntityPlayingAnim'})do _G[n]=function()return true end end
 for _,n in ipairs({'SetEntityCollision','SetEntityHasGravity','SetEntityAsMissionEntity','RequestModel','RequestAnimDict','RemoveAnimDict','SetModelAsNoLongerNeeded','DisablePlayerFiring','DisableControlAction','StopAnimTask','TaskPlayAnim','BeginTextCommandThefeedPost','EndTextCommandThefeedPostTicker','AddTextComponentSubstringPlayerName','BeginTextCommandDisplayHelp','EndTextCommandDisplayHelp'})do _G[n]=function()end end
 WalletClientItems=exports.ox_inventory
-WalletFlow={version=0,read=function(s)s.refreshAt=9999999;s.version=0;return {docs={},cash=50} end,paint=function()end,visible=function()return true end}
+WalletFlow={version=0,read=function(s)s.refreshAt=9999999;s.version=0;return {docs={},loose={{slot=3,kind='state'}},cash=50} end,paint=function()end,visible=function()return true end}
 WalletDocs={open=function()end,close=function()end,kind=function()end,label=function()end}
 function GetModelDimensions()return vector3(-.04,-.03,0),vector3(.04,.03,.001) end
 function SetEntityAlpha(e,a)assert(e~=1 and alive[e] and a>=0 and a<=255) end
 function SetEntityVisible()end
 local prompt
+function IsUsingKeyboard() return true end
+function RegisterKeyMapping() end
+function GetControlInstructionalButton()return 't_Key' end
+function SendNUIMessage(m)
+    if m.walletControls~=nil then prompt=m.walletControls and m.walletControls.title or nil end
+end
 lib={notify=function()end,isTextUIOpen=function()return prompt~=nil,prompt end,showTextUI=function(t)prompt=t end,hideTextUI=function()prompt=nil end}
 json=json or require('cjson')
 function GetCurrentResourceName()return 'olu_wallet' end
@@ -76,7 +82,7 @@ function LoadResourceFile(_,name)local f=assert(io.open(dir..'/'..name,'rb'));lo
 function GetConvar(_,fallback)return fallback end
 assert(loadfile(dir..'/shared/locale.lua'))();assert(loadfile(dir..'/shared/catalog.lua'))();WalletAtelier.editing=function()return false end;WalletFinish={close=function()end,open=function()end}
 
-for _,n in ipairs({'config/client','client/collection','client/fit','client/pose','client/mechanisms','client/cash','client/edge_hud','client/rig','client/main'})do assert(loadfile(dir..'/'..n..'.lua'))()end
+for _,n in ipairs({'config/client','client/hints','client/collection','client/fit','client/pose','client/mechanisms','client/cash','client/edge_hud','client/rig','client/main'})do assert(loadfile(dir..'/'..n..'.lua'))()end
 local matrices={};local held=false;local dx,dy=0,0;local sx,sy=.5,.5;local pos,focus;local camLive;local handPose;local blend=0
 function SetMouseCursorThisFrame()end
 function SetCursorLocation(x,y)sx,sy=x,y end
@@ -119,7 +125,13 @@ function GetPedBoneCoords(p,id,u,v)
     if id==WalletSettings.left then local y=Y*.8+Z*.6;return (X*.73+y*.68)*(u or 0)+(y*.73-X*.68)*(v or 0) end
     if id==0x0ffa or id==0x104a or id==0x105a or id==0x102a or id==0x103a then return zero end;return miss and X or (home()+((held and not attached[named.ow4_saddle_card0] and matrices[named.ow4_saddle_card0]) and B.x*.051+B.y*.085+B.z*.012 or zero))
 end
-local function step(k,mx,my)key=k;dx=mx or 0;dy=my or 0;now=now+16;if coroutine.status(co)~='dead' then assert(coroutine.resume(co)) end;key=nil end
+local inputMap={[24]='primary',[25]='secondary',[177]='back',[38]='use',[45]='pack',[15]='up',[14]='down'}
+local previousHold=false
+local function step(k,mx,my)
+    if inputMap[k] then commands['+olu_wallet_'..inputMap[k]]() end
+    if previousHold and not held then commands['-olu_wallet_primary']() end
+    previousHold=held
+    key=k;dx=mx or 0;dy=my or 0;now=now+16;if coroutine.status(co)~='dead' then assert(coroutine.resume(co)) end;key=nil end
 local function run(n)for i=1,n do step()end end
 local function runOpen(n,kind)
     for i=1,n do
@@ -177,7 +189,7 @@ for alias,kind in pairs(WalletMechanisms.aliases) do
     for _=1,4 do step(15);run(4) end;run(30);assert(WalletCycleView('state')=='hover',kind)
     -- Navigate only populated slots. A drag may not consume extra wheel detents or fold the housing.
     local old=WalletFlow.visible;WalletFlow.visible=function(_,k)return k.category=='cash' or k.category=='id' end
-    step(15);local first=prompt;step(15);assert(prompt~=first and prompt:find('Scroll'),kind);step(14);assert(prompt==first)
+    step(15);local first=prompt;step(15);assert(prompt~=first and prompt:find('Browsing'),kind);step(14);assert(prompt==first)
     held=true;step(24);run(16);step(15);held=false;run(40);assert(WalletCycleView('state')=='hover',kind)
     WalletFlow.visible=old;step(25);run(145);cleared()
 end

@@ -1,7 +1,7 @@
 local A=WalletAtelier;local editor;local serial=0
 function A.editing()return editor~=nil end
 local function exit(s)
-    if not s or editor~=s then return end;editor=nil
+    if not s or editor~=s then return end;editor=nil;WalletHints.show('atelier',nil)
     if s.focus then SetNuiFocus(false,false) end;SendNUIMessage({atelier='close'})
 end
 local function enter(slot,fromShop)
@@ -39,6 +39,20 @@ local function enter(slot,fromShop)
 end
 RegisterCommand('walletatelier',function()CreateThread(function() enter() end)end,false)
 function A.enterFromShop(slot)return enter(slot,true) end
+local editorSteps={
+    loaded={'custom','exitUI'}, orbit={'custom','rotateUI zoomUI exitUI'},
+    stickers={'stickers','spinUI zoomUI exitUI'}, place={'stickers','placeUI spinUI zoomUI cancelUI'},
+    layer={'stickers','moveUI spinUI zoomUI exitUI'}, selected={'stickers','moveUI snapUI spinUI zoomUI exitUI'},
+    lettering={'lettering','letterUI exitUI'}, empty={'lettering','writeUI exitUI'}
+}
+RegisterNUICallback('atelierHints',function(b,cb)
+    if type(b)=='table' and type(b.revision)=='number' and editor and editor.serial==b.session and (not editor.hintRevision or b.revision>editor.hintRevision) then
+        editor.hintRevision=b.revision
+        local hint=editorSteps[b.step]
+        WalletHints.show('atelier',hint and hint[1],hint and hint[2])
+    end
+    cb(true)
+end)
 RegisterNUICallback('atelierReady',function(b,cb)
     if editor and editor.serial==b.session then editor.ready=b.ok==true end;cb(true)
 end)

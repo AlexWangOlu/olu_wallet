@@ -62,7 +62,7 @@ function paint() {
   const photo=Q('#photo');const src=r.kind!=='social' && typeof r.portrait==='string' && r.portrait.length<=70000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.portrait)?r.portrait:null;
   if(src){if(photo.getAttribute('src')!==src)photo.src=src;photo.hidden=false}else{photo.hidden=true;photo.removeAttribute('src')}
   const lcd = Q('#lcd'); lcd.dataset.status = r.status || 'idle';
-  const instruction = mode === 'aim' ? t("reader_hold_right_mouse") : t("reader_select_a_document");
+  const instruction = mode === 'aim' ? t("hint_aiming") : t("reader_select_a_document");
   const detail = mode === 'aim' ? t("reader_centre_the_card_in_the_frame") : t("reader_choose_a_card_below_then_scan");
   Q('#ledger').dataset.prompt=instruction;Q('#ledger').dataset.detail=detail;
   Q('[data-act=scan]').textContent=t("reader_scan");
@@ -135,7 +135,7 @@ function paint() {
   } else
     list.textContent =
       mode === "aim"
-        ? t("reader_hold_rmb_to_raise_release_to_lower")
+        ? t("reader_centre_the_card_in_the_frame")
         : t("reader_no_loose_documents");
   Q("[data-act=scan]").disabled = mode === "inventory" && !cards.length;
   Q("[data-act=scan]").ariaLabel = t("reader_scan");

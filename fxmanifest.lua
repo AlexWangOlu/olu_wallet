@@ -3,7 +3,7 @@ game 'gta5'
 
 name 'olu_wallet'
 description 'Marlow Wallet | Leather atelier and document registry for FiveM'
-version '1.2.2'
+version '1.2.3'
 
 ui_page 'web/index.html'
 
@@ -24,6 +24,7 @@ shared_scripts {
 
 client_scripts {
     'config/client.lua',
+    'client/hints.lua',
     'client/providers.lua',
     'client/pocket.lua',
     'client/collection.lua',
@@ -84,6 +85,8 @@ files {
     'stream/ow6_mechanisms.ytyp',
     'stream/ow_field_reader.ytyp',
     'web/*.css',
+    'web/instant-round.woff2',
+    'web/975Yuan-OFL.txt',
     'web/*.html',
     'web/*.js',
     'web/meshes/*.mesh',

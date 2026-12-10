@@ -3,31 +3,42 @@ WalletHUD = {}
 local H, C = WalletHUD, WalletSettings.edges
 local dict = 'olu_wallet_edges'
 local textures
-local hints = {
-    inspect=WalletL('release_left_mouse_inspect_document'), withdraw=WalletL('release_left_mouse_return_to_inventory'),
-    drop=WalletL('release_left_mouse_select_an_amount_to_drop'), give=WalletL('release_left_mouse_select_recipient'),
-    doc=WalletL('top_edge_inspect_bottom_edge_return_to_inventory'), cash=WalletL('bottom_left_drop_cash_bottom_right_give'),
-}
 local rails = {
     doc={{'inspect',.5,true},{'withdraw',.5,false}},
     cash={{'drop',.25,false},{'give',.75,false}},
 }
-local options={position='left-center',icon='wallet',iconColor='#C7AE82'}
-
--- ox_lib TextUI is shared. Only release the exact prompt we actually displayed.
-function H.hint(s,text)
-    if text==s.wantedHint and not s.hintRetry then return end
-    if text==s.wantedHint and GetGameTimer()<s.hintRetry then return end
-    s.wantedHint=text;s.hintRetry=nil
-    local open,current=lib.isTextUIOpen()
-    if not text then
-        if open and s.ownedHint and current==s.ownedHint then lib.hideTextUI() end
-        s.ownedHint=nil
-    elseif not open or current==s.ownedHint then
-        lib.showTextUI(text,options);s.ownedHint=text
-    else
-        s.ownedHint=nil;s.hintRetry=GetGameTimer()+600
+local current
+function H.hide(s)
+    if current==s then current=nil;WalletHints.show('wallet',nil) end
+end
+function H.step(s,mode,near,label,credential,engaged)
+    if s.exit or s.dialog then return H.hide(s) end
+    current=s
+    local step,actions,title='browse','stow'
+    if not s.working then
+        if mode=='opening' then
+            step='cover'
+            if s.design.mech and (not s.inspect or s.slot) then actions='clasp openWheel stow'
+            elseif not s.design.mech and s.slot and s.inspect==1 then actions='turn stow' end
+        elseif mode=='hover' then
+            if s.hintSnapshot~=s.snapshot or s.hintVersion~=s.version then
+                s.hintSnapshot,s.hintVersion,s.hintHasSlots=s.snapshot,s.version,false
+                for _,slot in ipairs(s.design.slots) do
+                    if WalletFlow.visible(s,slot) then s.hintHasSlots=true;break end
+                end
+            end
+            local available=s.hintHasSlots
+            actions=(available and 'cycle ' or '')..(near and 'pick ' or '')..(near and credential and s.slot and 'view ' or '')
+                ..(s.slot and s.snapshot.loose and #s.snapshot.loose>0 and 'insert ' or '')..'stow'
+            if label then title=WalletL('hint_browse')..' · '..label end
+        elseif engaged then
+            local edge=s.edge
+            step=(s.design.slots[s.pick].category=='cash') and 'cash' or 'pull'
+            local travel=edge and not edge.hot and (edge.mode=='doc' and 'edgeDoc ' or 'edgeCash ') or ''
+            actions=travel..(edge and edge.hot or 'release')..' stow'
+        end
     end
+    WalletHints.show('wallet',step,actions,title)
 end
 
 local function assets()
@@ -82,4 +93,3 @@ function H.drag(s,slot)
     end
     return e.hot
 end
-function H.dragHint(s) return s.edge and (hints[s.edge.hot] or hints[s.edge.mode]) end

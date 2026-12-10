@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.3 · 2026-12-10
+
+### 中文
+
+- 钱包、证件、扫描仪、现金拾取、商店、拍照和定制界面采用拍立得风格的左侧操作提示。标题和动作跟随当前步骤，拖动时区分「按住」和「松开」，退出交互后提示自动收起。
+- 游戏快捷键读取玩家的 FiveM 原生绑定。把 E 改成 K，操作和键帽都会跟着变，解绑后显示「未绑定」。组合键用 `+`，可任选的按键用 `/`。
+- 默认内置 Instant Round 字体和提示样式，无需额外安装 `olu_lib`。服主可在 `config/client.lua` 将 `WalletSettings.hints` 设为 `builtin`、`ox_lib` 或 `olu_lib`。可选组件不可用时使用内置提示。
+- 提示层允许鼠标穿透，不占用 NUI 焦点。内置提示只在内容变化时重绘。
+
+### English
+
+- Wallets, documents, scanners, cash pickups, shops, portrait sessions and customization now show contextual instructions on the left. Actions follow the current step, distinguish holds from releases and disappear when the interaction ends.
+- Gameplay actions and their keycaps follow the player's FiveM bindings, including unbound controls. Chords use `+` and alternatives use `/`.
+- The default renderer ships with the Instant Round font. Set `WalletSettings.hints` in `config/client.lua` to `builtin`, `ox_lib` or `olu_lib`. The wallet falls back to its built-in hints when the optional provider is unavailable.
+- The hint overlay lets pointer input pass through, leaves NUI focus to the active interaction and redraws the built-in display only when its content changes.
+
 ## 1.2.2 · 2026-12-10
 
 ### 中文

@@ -1,22 +1,12 @@
 // Lightweight input/reader fallback only; never inject untrusted HTML.
 (() => {
-  let current, dialog, hint;
+  let current, dialog;
   const el = (n, s) => {
     const e = document.createElement(n);
     if (s != null) e.textContent = s;
     return e;
   };
   window.addEventListener("message", ({ data: m }) => {
-    if (m?.walletHint !== undefined) {
-      hint?.remove();
-      hint = null;
-      if (m.walletHint) {
-        hint = el("div", m.walletHint);
-        hint.style.cssText =
-          "position:fixed;top:52%;left:1%;background:#101010ee;color:white;padding:8px 14px;border-radius:12px;pointer-events:none;max-width:30vw";
-        document.body.append(hint);
-      }
-    }
     if (m?.walletForm === undefined) return;
     dialog?.remove();
     dialog = null;

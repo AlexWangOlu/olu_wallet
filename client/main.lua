@@ -61,7 +61,7 @@ local function clean(s)
         StopAnimTask(s.ped,S.pocket.dict,s.pocketClip,-5.)
     end
     if s.actor and DoesEntityExist(s.actor) then DeleteEntity(s.actor) end
-    pcall(WalletHUD.hint,s,nil)
+    pcall(WalletHUD.hide,s)
     if s.dialog then s.dialog=nil;pcall(lib.closeInputDialog) end
     local ok,why=pcall(WalletDocs.close);if not ok then print('[olu_wallet] face cleanup: '..tostring(why)) end
     local props=s.props or {}
@@ -169,7 +169,7 @@ end
 local function pocket(s,mode)
     local ped=s.ped;local cfg=S.pocket;local start=GetGameTimer();local mech=s.design.mech
     RenderScriptCams(false,false,0,true,false);s.rendering=false
-    SetEntityVisible(s.actor,false,false);WalletHUD.hint(s,nil)
+    SetEntityVisible(s.actor,false,false);WalletHUD.hide(s)
     local loose=s.pick and (mode=='pull' or mode=='free' or mode=='return')
     if loose then socket(s,s.pick) end
     fold(s,'close');s.want=0;s.selected=nil;s.exit=true;s.mode='stowing'
@@ -285,7 +285,7 @@ local function open(s)
         end
         if not s.exit and not s.dialog then
             for _,key in ipairs({238,25,177}) do DisableControlAction(0,key,true) end
-            if IsDisabledControlJustPressed(0,238) or IsDisabledControlJustPressed(0,25) or IsDisabledControlJustPressed(0,177) then
+            if WalletHints.pressed('wallet','secondary') or WalletHints.pressed('wallet','back') then
                 requestClose(s);pocket(s,mode);return
             end
         end
@@ -294,11 +294,12 @@ local function open(s)
         local ped=actor
         local pinch=(bone(ped,S.thumb)+bone(ped,S.index))*.5
         DisablePlayerFiring(PlayerId(),true);for _,c in ipairs({1,2,21,22,23,24,25,30,31,32,33,34,35,37,38,44,45,75,140,141,142,177,237,238}) do DisableControlAction(0,c,true) end
-        local held=(IsDisabledControlPressed(0,24) or IsDisabledControlPressed(0,237));local cursor,near=vector3(0,0,0),false
+        local held=WalletHints.held('wallet','primary');local cursor,near=vector3(0,0,0),false
+        local primary=WalletHints.pressed('wallet','primary')
         local target
         local now=GetGameTimer();local elapsed=now-s.foldStartedAt
         if not mech and s.slot and s.inspect==1 and not s.exit then
-            if IsDisabledControlJustPressed(0,24) then s.inspect=nil;fold(s,'open');elapsed=0 end
+            if primary then s.inspect=nil;fold(s,'open');elapsed=0 end
         end
         if not mech and mode=='opening' then
             if s.exit then fold(s,'close');mode='closing' elseif elapsed>=S.openMs and not s.inspect then mode='hover' end
@@ -311,7 +312,7 @@ local function open(s)
             else
                 if not s.mx then local h=s.handle;local ok,x,y=project(h);if ok then SetCursorLocation(x,y);s.mx,s.my=x,y end end
                 SetMouseCursorThisFrame();s.mx,s.my=GetControlNormal(0,239),GetControlNormal(0,240)
-                if not s.inspect or s.slot then M.openInput(s,wheel,held,IsDisabledControlJustPressed(0,24) or IsDisabledControlJustPressed(0,237)) end
+                if not s.inspect or s.slot then M.openInput(s,wheel,held,primary) end
                 if s.t>=.998 and s.want==1 then mode='hover';s.inspect=nil end
             end
         elseif mode=='hover' and not s.exit and not s.working then
@@ -324,7 +325,7 @@ local function open(s)
         if mode=='hover' and near and (mech or near==s.selected) then
             if mech then cursor=M.relative(base,M.tip(s,near))-S.socket else local k=s.design.slots[near];cursor=vector3((k.x0+k.x1)*.5,(k.y0+k.y1)*.5,k.dz) end
         elseif mode~='hover' and s.cursorBias then cursor=cursor+s.cursorBias end
-        if mode=='hover' and not s.working and (IsDisabledControlJustPressed(0,24) or IsDisabledControlJustPressed(0,237)) and not s.exit then
+        if mode=='hover' and not s.working and primary and not s.exit then
             if near then
                 s.edge=nil;s.grabMX,s.grabMY=s.mx,s.my;s.pick=near;s.cursorBias=cursor-rawCursor;s.card=s.cards[near];mode='reach';s.grabAt=now;originY=cursor.y;s.grabX=cursor.x
                 local k=s.design.slots[s.pick];s.gripPoint=WalletRig.gripPoint(s,base,s.pick,cursor);s.travel=mech and M.extractVector(s,base,s.pick) or vector3(0,k.travel,.010)
@@ -390,7 +391,7 @@ local function open(s)
         if s.publicView then local opened=mech and s.t>.48 or (not mech and mode~='closing' and (s.inspect or 36)>18 and elapsed>550);if opened~=s.publicPose and now>=(s.nextPublic or 0) then s.publicPose=opened;s.nextPublic=now+240;TriggerServerEvent('olu_wallet:view:pose',s.snapshot.id,opened) end end
         WalletCash.place(s);if WalletPress and s.fadeAlpha~=0 then WalletPress.draw(s) end
         if mode=='hover' and not s.working and not s.exit and s.slot then
-            if IsDisabledControlJustPressed(0,45) then s.action='pack' end
+            if s.snapshot.loose and #s.snapshot.loose>0 and WalletHints.pressed('wallet','pack') then s.action='pack' end
             if s.action or s.version~=WalletFlow.version or now>=s.refreshAt then
                 local op=s.action;s.action=nil;inventoryJob(s,op,s.actionKind)
             end
@@ -434,30 +435,20 @@ local function open(s)
         local frame;frame,s.row=WalletRig.reachFrame(s.hand,grip,s.row)
         SetEntityAnimSpeed(ped,s.hands,'reach',0.)
         if not s.lastFrame or math.abs(s.lastFrame-frame)>.01 or math.abs(GetEntityAnimCurrentTime(ped,s.hands,'reach')*4549-frame)>.15 then SetEntityAnimCurrentTime(ped,s.hands,'reach',frame/4549);s.lastFrame=frame end
-        local hint
+        local label, credential
         if (mode=='hover' or engaged) and not s.exit and not s.working then
             local shown=engaged and s.pick or near
-            local label
             if shown then
-                local k=s.design.slots[shown];local credential=WalletDocs.kind(k);label=WalletDocs.label(k) or (k.category=='cash' and WalletL('dollars_cash') or k.name)
+                local k=s.design.slots[shown];credential=WalletDocs.kind(k);label=WalletDocs.label(k) or (k.category=='cash' and WalletL('dollars_cash') or k.name)
                 if credential and s.slot then
-                    if mode=='hover' and not s.exit and not s.working and IsDisabledControlJustPressed(0,38) then requestClose(s,credential) end
-                    label=label..WalletL('e_view')
+                    if mode=='hover' and not s.exit and not s.working and WalletHints.pressed('wallet','use') then requestClose(s,credential) end
                 end
                 if mech then local p=M.tip(s,shown);local a,b=p-base.x*.008,p+base.x*.008;DrawLine(a.x,a.y,a.z,b.x,b.y,b.z,237,215,170,245) else
                 local a=P.point(base,S.socket+vector3(k.x0+.002,k.y1,k.dz+.002));local b=P.point(base,S.socket+vector3(k.x1-.002,k.y1,k.dz+.002))
                 DrawLine(a.x,a.y,a.z,b.x,b.y,b.z,85,233,195,245) end
             end
-            if engaged then hint=WalletHUD.dragHint(s) or WalletL('release_left_mouse_return_card')
-            elseif s.slot then hint=(label and label..WalletL('left_drag') or '')..WalletL('r_insert_document_right_click_backspace_to_close')
-            else hint=(label and label..' · ' or WalletL('wallet_preview'))..WalletL('left_drag_right_click_backspace_to_close') end
         end
-        if mech and not s.exit and not s.working then
-            if mode=='opening' then hint=mech.fit[8]..WalletL('drag_the_clasp_or_scroll_up_right_click_backspace_to_stow')
-            end
-        end
-        if mode=='hover' and not s.exit and not s.working then hint=(hint or '')..WalletL('scroll_to_select') end
-        WalletHUD.hint(s,not s.exit and not mech and s.slot and s.inspect==1 and WalletL('cover_left_click_to_open_right_click_backspace_to_stow') or hint)
+        WalletHUD.step(s,mode,near,label,credential,engaged)
         if tracing and mode=='hover' and (s.still or 0)>1 then
             local rel=pinch-home;local tip=vector3(dot(rel,base.x),dot(rel,base.y),dot(rel,base.z))
             if s.lastTip then s.maxStep=math.max(s.maxStep or 0,#(s.lastTip-tip)) end;s.lastTip=tip
