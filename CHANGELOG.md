@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.1 · 2026-12-10
+
+### 中文
+
+- 每张假证在印制时独立抽取瑕疵的位置、类型、方向和程度。可能出现照片错层、裁切偏移、文字重影或局部缺墨。翻面、转交和重登后，瑕疵仍在原处。旧假证首次查看时会自动升级。
+- **快印**默认 $250，有 3–5 处明显瑕疵，至少一处在正面。**精印**默认 $850，有 1–2 处轻微瑕疵。**典藏**默认 $2,400，仅一处细微印痕。三档均无法通过游戏内登记核验。
+- 管理员可在 `/walletadmin` →「服务网点」设置全服三档售价。保存后商贩重新开单即使用新价，重启后仍有效。玩家选购期间若价格改变，旧报价作废，本次不扣款。
+
+### English
+
+- Each vendor-printed card gets its own set of defects on the front, reverse, or portrait. Their locations, effects, directions and strengths are sampled at printing and persist through inspection, trading and reconnecting. Older vendor stock upgrades on first inspection.
+- **Quick** costs $250 by default and has 3–5 conspicuous faults, including at least one on the face. **Fine** costs $850 and has 1–2 slight faults. **Master** costs $2,400 and has one minute flaw. All three fail the in-game registry check.
+- Administrators can set all three server-wide prices under `/walletadmin` → **Locations**. Changes persist across restarts. A price change during an order invalidates the old quote without charging the player.
+
 ## 1.2.0 · 2026-12-10
 
 ### 中文

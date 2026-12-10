@@ -10,12 +10,15 @@ function WalletCredentialDesk.talk(p)
 	vendorBusy = true
 	local ok, err = xpcall(function()
 		local tiers, kinds = {}, {}
-		for i, price in ipairs(WalletCredentialDesk.prices) do
+		local prices = lib.callback.await("olu_wallet:press:prices", false, p.station)
+		if not prices then return note(WalletL("reader_order_declined_check_price_space_and_location")) end
+		local descriptions = {"press_rough", "press_fine", "press_master"}
+		for i, price in ipairs(prices) do
 			tiers[i] = {
 				value = tostring(i),
 				label = ({ WalletL("reader_quick_print"), WalletL("reader_fine_print"), WalletL("reader_master_print") })[i]
 					.. "   ·   $"
-					.. price,
+					.. price .. " · " .. WalletL(descriptions[i]),
 			}
 		end
 		for _, k in ipairs({ "state", "driver", "social" }) do
@@ -28,7 +31,9 @@ function WalletCredentialDesk.talk(p)
 			{ type = "input", label = WalletL("reader_surname"), required = true, max = 24 },
 		})
 		if a then
-			local done = lib.callback.await("olu_wallet:press:buy", false, p.station, tonumber(a[1]), a[2], a[3], a[4])
+			local tier = tonumber(a[1])
+			local done, reason = lib.callback.await("olu_wallet:press:buy", false, p.station, tier, a[2], a[3], a[4], prices[tier])
+			if reason == "press_price_changed" then return note(WalletL(reason)) end
 			note(
 				done and WalletL("reader_document_collected")
 					or WalletL("reader_order_declined_check_price_space_and_location")

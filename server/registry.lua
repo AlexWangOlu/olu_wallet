@@ -33,7 +33,7 @@ function S.snapshot()
     local week={};local today=os.time();for i=6,0,-1 do
         local date=os.date('!%Y-%m-%d',today-i*86400);week[#week+1]={date=date,n=db.daily[date] or 0}
     end
-    return {ok=true,week=week,revision=db.revision,players=players,shop=db.shop,stations=S.locations(false),counts=db.counts,history=db.history}
+    return {ok=true,week=week,pressPrices=WalletCredentials.prices(),revision=db.revision,players=players,shop=db.shop,stations=S.locations(false),counts=db.counts,history=db.history}
 end
 
 function StudioRegistry.present(src,id,role)

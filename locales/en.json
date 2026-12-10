@@ -177,9 +177,9 @@
   "card_present": "Present",
   "card_stow": "Stow",
   "reader_stow": "Field reader: stow",
-  "reader_quick_print": "Quick print",
-  "reader_fine_print": "Fine print",
-  "reader_master_print": "Master print",
+  "reader_quick_print": "Quick · Rough",
+  "reader_fine_print": "Fine · Standard",
+  "reader_master_print": "Master · Premium",
   "reader_stock": "Stock",
   "reader_document": "DOCUMENT",
   "reader_given_name": "Given name",
@@ -371,5 +371,12 @@
   "plate_state": "Galileo Observatory",
   "plate_social": "Los Santos, downtown",
   "ui_proof_meta": "Portrait print",
-  "wallet_stream_unavailable": "Wallet assets are unavailable. Close and try again shortly."
+  "wallet_stream_unavailable": "Wallet assets are unavailable. Close and try again shortly.",
+  "press_rough": "Several conspicuous faults in varying places",
+  "press_fine": "One or two slight print faults",
+  "press_master": "One minute print flaw, fails registry check",
+  "press_prices": "Card vendor prices (server-wide)",
+  "press_save_prices": "Save prices",
+  "press_invalid_prices": "Enter three positive whole prices in ascending order.",
+  "press_price_changed": "The price changed. You were not charged. Reopen the vendor menu."
 }

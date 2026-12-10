@@ -1,3 +1,29 @@
+// Apply the stored fault only to its named field. Each caller owns its canvas save/restore.
+function printInk(g, label, x, y, max, size, fault) {
+  if (!fault) { g.fillText(label,x,y,max); return; }
+  g.save();
+  g.translate(x,y);
+  const offset=fault.direction*fault.amount;
+  switch(fault.effect){
+    case 'double':
+      g.save();g.globalAlpha=.48;g.fillStyle='#995564';
+      g.fillText(label,fault.vertical ? offset*.25 : offset,fault.vertical ? offset : offset*.25,max);g.restore();
+      break;
+    case 'shift':
+      g.translate(fault.vertical ? 0 : offset,fault.vertical ? offset : 0);
+      break;
+    case 'skew':
+      g.transform(1,0,offset*.023,1,0,0);
+      break;
+    case 'fade': {
+      // Remove a horizontal strip from this ink layer without erasing the stock below it.
+      const seam=-size*(.15+.65*fault.position), gap=fault.amount*.55;
+      g.beginPath();g.rect(-699,-438,1398,438+seam);
+      g.rect(-699,seam+gap,1398,438);g.clip();break;
+    }
+  }
+  g.fillText(label,0,0,max);g.restore();
+}
 // Code 39 for the fictional print-run serial only. Never encode identity fields,
 // SSNs, verification status or the press tier. The server remains authoritative.
 const folioBars = [0x034,0x121,0x061,0x160,0x031,0x130,0x070,0x025,0x124,0x064];
@@ -33,7 +59,7 @@ function drawReverse(g,kind,r,t) {
   const navy=registry?'#263c67':'#213c65',ink='#323843',faint=registry?'#6a7a96':'#78766f';
   const paper=registry?'#e7eaec':civil?'#f1f0e4':'#f5efdf';
   const line=(x,y,X,Y,c,w=1)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()};
-  const text=(s,x,y,sz,face='Georgia',weight=400,col=ink,max=650)=>{g.fillStyle=col;g.font=`${weight} ${sz}px ${face}`;g.fillText(String(s||'—'),x,y,max)};
+  const text=(s,x,y,sz,face='Georgia',weight=400,col=ink,max=650,area)=>{g.fillStyle=col;g.font=`${weight} ${sz}px ${face}`;printInk(g,String(s||'—'),x,y,max,sz,r.impressions?.[area])};
   g.save();g.setTransform(g.canvas.width/699,0,0,g.canvas.height/438,0,0);g.textAlign='left';g.fillStyle=paper;g.fillRect(0,0,699,438);
   // A fixed paper grain, cached once per stock rather than regenerated on every redraw.
   if(!drawReverse.paper){const sheet=document.createElement('canvas');sheet.width=sheet.height=128;const p=sheet.getContext('2d'),pixels=p.createImageData(128,128);let seed=23;for(let i=0;i<pixels.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;pixels.data.set([75,61,44,(seed>>>28)],i)}p.putImageData(pixels,0,0);drawReverse.paper=sheet}
@@ -46,7 +72,7 @@ function drawReverse(g,kind,r,t) {
   for(const inset of [6,9]){g.strokeStyle=edge;g.lineWidth=.7;g.strokeRect(inset,inset,699-2*inset,438-2*inset)}
   // Blind impression: small light/shadow offset on the masthead, no floating panels.
   const name=registry?'Social Register':'San Andreas';text(name,30,68,43,'Georgia',600,'#fffdf3');text(name,29,67,43,'Georgia',600,navy);
-  g.textAlign='right';text(t('back_'+kind),670,48,18,'Georgia',600,navy,310);text(registry?'S.A.   •   SERIES 09':civil?'S.A.   •   SERIES 01':'S.A.   •   SERIES 06',670,69,10,'Georgia',600,faint);g.textAlign='left';
+  g.textAlign='right';text(t('back_'+kind),670,48,18,'Georgia',600,navy,310,'backTitle');text(registry?'S.A.   •   SERIES 09':civil?'S.A.   •   SERIES 01':'S.A.   •   SERIES 06',670,69,10,'Georgia',600,faint);g.textAlign='left';
   line(29,84,670,84,navy,1.25);line(29,87,670,87,edge,.7);
   if(registry){ // Fine paired blue rules and corner fans echo the face's banknote border.
     for(const dx of [14,685])line(dx,25,dx,412,'#546788',.9);
@@ -55,13 +81,13 @@ function drawReverse(g,kind,r,t) {
     }
   }
   const img=plateFor(kind);if(img.complete&&img.naturalWidth){g.save();g.globalCompositeOperation='multiply';g.drawImage(img,238,100,446,219);g.restore()}
-  text(t('back_holder'),31,126,12,'Arial',700,navy);text([r.first,r.last].filter(Boolean).join(' '),30,159,25,'Georgia',500,ink,248);
+  text(t('back_holder'),31,126,12,'Arial',700,navy);text([r.first,r.last].filter(Boolean).join(' '),30,159,25,'Georgia',500,ink,248,'backHolder');
   line(31,169,253,169,edge,.8);text(t('back_ref'),31,199,12,'Arial',700,navy);
-  let ref=String(r.number||'—').slice(-4);if(r.impressions?.reverse&&/\d/.test(ref))ref=ref.replace(/\d(?!.*\d)/,v=>(+v+r.impressions.reverse.digit)%10);
-  text('SA  ·  '+ref,31,226,23,'monospace',500,registry?navy:'#854e42',235);
+  const ref=String(r.number||'—').slice(-4);
+  text('SA  ·  '+ref,31,226,23,'monospace',500,registry?navy:'#854e42',235,'backRef');
   text(t('back_issued'),31,264,12,'Arial',700,navy);text(r.issued,31,291,19,'Georgia',500,ink,226);
   printFolio(g,r,registry?'09':civil?'01':'06',registry?navy:'#292c33');if(!registry)insetContact(g,civil);
-  g.textAlign='center';text(t('plate_'+kind),467,327,13,'Georgia','italic',faint,382);g.textAlign='left';line(30,349,670,349,edge,.9);
+  g.textAlign='center';text(t('plate_'+kind),467,327,13,'Georgia','italic',faint,382,'backCaption');g.textAlign='left';line(30,349,670,349,edge,.9);
   text(t('back_note_'+kind),30,377,15,'Georgia',400,ink,637);text('LOS SANTOS     •     SAN ANDREAS',30,408,11,'Georgia',600,navy);
   g.textAlign='right';text(t('back_fiction'),668,408,11,'Arial',500,faint,188);g.restore();
 }

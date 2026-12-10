@@ -5,15 +5,51 @@ const kind=new URLSearchParams(location.search).get('kind')||'driver';
 let data={},photo=null,txd='',last='';
 const ink='#181819',blue=kind==='state'?'#194b48':'#152f65',red='#922820';
 function text(value,x,y,size,color=ink,max=640,font='Arial',weight='normal'){
- const mark=data.impressions?.[`${x}:${y}`];g.save();if(mark){if(mark.transpose&&typeof value==='string')value=value.replace(/(.)(.)$/, '$2$1');g.translate(x+mark.x,y+mark.y);g.transform(1,0,mark.skew,1,0,0);x=y=0;size*=mark.size;if(mark.heavy)weight='bold';if(mark.serif)font='Georgia'}
- g.font=`${weight} ${size}px ${font}`;g.fillStyle=color;g.fillText(String(value||'—'),x,y,max);g.restore();
+ g.save();g.font=`${weight} ${size}px ${font}`;g.fillStyle=color;
+ printInk(g,String(value||'—'),x,y,max,size,data.impressions?.[`${x}:${y}`]);g.restore();
 }
 function field(key,value,x,y,valueX,width,sz=20,color=ink){text(key,x,y,15,blue,valueX-x-3,'Arial','bold');text(value,valueX,y,sz,color,width)}
 function date(v){return (v||'').replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$2/$3/$1')}
 function portrait(x,y,w,h){
- if(!photo||!photo.naturalWidth){text('PORTRAIT',x+15,y+h*.53,17,'#7d8182',w-30,'Georgia');return}
- const sw=photo.naturalWidth,sh=photo.naturalHeight,scale=Math.max(w/sw,h/sh),dw=sw*scale,dh=sh*scale;
- g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.filter=WalletPrintLooks[data.photoFilter]||'none';g.drawImage(photo,x+(w-dw)/2,y+(h-dh)*.37,dw,dh);g.restore();
+ const fault=data.impressions?.portrait;
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+ function drawPhoto(){
+   if(!photo?.naturalWidth){text('PORTRAIT',x+15,y+h*.53,17,'#7d8182',w-30,'Georgia');return}
+   const scale=Math.max(w/photo.naturalWidth,h/photo.naturalHeight);
+   const dw=photo.naturalWidth*scale,dh=photo.naturalHeight*scale;
+   g.filter=WalletPrintLooks[data.photoFilter]||'none';
+   g.drawImage(photo,x+(w-dw)/2,y+(h-dh)*.37,dw,dh);
+ }
+ if(!fault){drawPhoto();g.restore();return}
+ const offset=fault.amount*fault.direction;
+ const sx=x+w*fault.position,sy=y+h*fault.position;
+ if(fault.amount>=8){g.fillStyle='#ded5bf';g.fillRect(x,y,w,h)}
+ switch(fault.effect){
+   case 'split':
+     drawPhoto();g.save();g.beginPath();
+     if(fault.vertical){g.rect(sx,y,x+w-sx,h);g.clip();g.translate(0,offset*1.8)}
+     else{g.rect(x,sy,w,y+h-sy);g.clip();g.translate(offset*1.8,0)}
+     drawPhoto();g.restore();g.filter='none';g.fillStyle='rgba(246,233,205,.8)';
+     if(fault.vertical)g.fillRect(sx,y,fault.amount*.28,h);
+     else g.fillRect(x,sy,w,fault.amount*.28);
+     break;
+   case 'tilt':
+     g.translate(sx,sy);g.rotate(offset*.009);
+     g.transform(1,0,offset*.012,1,0,0);g.translate(-sx,-sy);drawPhoto();
+     break;
+   case 'crop':
+     g.translate(sx,sy);
+     g.scale(1+fault.amount*(fault.vertical ? .009 : .035),1+fault.amount*(fault.vertical ? .035 : .009));
+     g.translate(-sx+(fault.vertical?0:offset),-sy+(fault.vertical?offset:0));drawPhoto();
+     break;
+   case 'band':
+     drawPhoto();g.filter='none';g.globalAlpha=Math.min(.7,.1+fault.amount*.045);
+     g.fillStyle=fault.direction>0?'#f4e3bd':'#73516b';
+     if(fault.vertical)g.fillRect(sx,y,fault.amount*2,h);
+     else g.fillRect(x,sy,w,fault.amount*2);
+     break;
+ }
+ g.restore();
 }
 function licence(){
  const dl=kind==='driver',name=[data.first,data.last].filter(Boolean).join(' '), birth=date(data.birth),no=data.number;

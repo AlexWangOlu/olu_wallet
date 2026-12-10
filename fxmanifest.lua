@@ -3,7 +3,7 @@ game 'gta5'
 
 name 'olu_wallet'
 description 'Marlow Wallet | Leather atelier and document registry for FiveM'
-version '1.2.0'
+version '1.2.1'
 
 ui_page 'web/index.html'
 

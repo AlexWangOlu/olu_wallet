@@ -65,9 +65,16 @@ const renderStudio = (() => {
       $('who').onchange = $('kind').onchange = update;
       update();
     } else if (tab === 'stations') {
+      const priceKeys = ['reader_quick_print', 'reader_fine_print', 'reader_master_print'];
+      const qualityKeys = ['press_rough', 'press_fine', 'press_master'];
+      const prices = priceKeys.map((key, index) => `<label class="row">
+        <span><strong>${enc(WalletUI.text(key))}</strong><small>${enc(WalletUI.text(qualityKeys[index]))}</small></span>
+        <input class="field" name="pressPrice" type="number" min="1" max="2147483647" step="1" required value="${Number(db.pressPrices?.[index])}">
+      </label>`).join('');
+      const priceForm = `<form id="pressPrices" class="box"><div class="sectionhead"><h2>${enc(WalletUI.text('press_prices'))}</h2><button class="btn primary" type="submit">${enc(WalletUI.text('press_save_prices'))}</button></div>${prices}</form>`;
       const sites = [db.shop, ...stations].filter(Boolean);
       const rows = sites.map(s => `<div class="row"><div><strong>${enc(s.name)}</strong><small>${s.role==='press'?WalletUI.text('ui_views_20'):s.id==='boutique'?WalletUI.text('ui_views_21'):WalletUI.text('ui_views_22')} · ${s.active?WalletUI.text('ui_views_23'):WalletUI.text('ui_views_24')} · ${s.blip?.enabled?WalletUI.text('ui_views_25'):WalletUI.text('ui_views_26')}</small><small>${[s.pos.x,s.pos.y,s.pos.z].map(v=>Number(v).toFixed(2)).join(', ')} · ${Math.round(s.pos.h)}°</small></div><div class="actions">${button('configure',WalletUI.text('ui_views_27'),s.id)}${button('move',WalletUI.text('ui_views_28'),s.id)}${button('toggle',s.active?WalletUI.text('ui_views_29'):WalletUI.text('ui_views_30'),s.id)}${s.id==='boutique'?'':button('delete',WalletUI.text('ui_views_31'),s.id,'minor danger')}</div></div>`).join('');
-      $('view').innerHTML = `<section class="box"><div class="sectionhead"><h2>${WalletUI.text('ui_views_32_3')}<span class="tag">${sites.length}</span></h2>${button('createPress',WalletUI.text('ui_views_33'),'','btn')}${button('create',WalletUI.text('ui_views_34'),'','btn primary')}</div><div class="rows">${rows || empty(WalletUI.text('ui_views_35'))}</div></section>`;
+      $('view').innerHTML = `<section class="box"><div class="sectionhead"><h2>${WalletUI.text('ui_views_32_3')}<span class="tag">${sites.length}</span></h2>${button('createPress',WalletUI.text('ui_views_33'),'','btn')}${button('create',WalletUI.text('ui_views_34'),'','btn primary')}</div><div class="rows">${rows || empty(WalletUI.text('ui_views_35'))}</div></section>${priceForm}`;
     } else {
       const rows = logs
         .map(

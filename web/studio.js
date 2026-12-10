@@ -155,6 +155,15 @@ document.addEventListener('click', (e) => {
   if (b.dataset.act)
     action(b.dataset.act, b.dataset.key).catch(() => toast(WalletUI.text('ui_studio_21')));
 });
+document.addEventListener('submit', async (event) => {
+  if (event.target.id !== 'pressPrices') return;
+  event.preventDefault();
+  if (busy || mode !== 'admin') return;
+  const prices = Array.from(event.target.querySelectorAll('[name="pressPrice"]'), input => input.valueAsNumber);
+  if (!(prices[0] < prices[1] && prices[1] < prices[2])) return toast(WalletUI.text('press_invalid_prices'));
+  try { await admin({op: 'pressPrices', prices}); }
+  catch { toast(WalletUI.text('ui_studio_21')); }
+});
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && mode && !document.querySelector('dialog[open]')) {
     e.preventDefault();

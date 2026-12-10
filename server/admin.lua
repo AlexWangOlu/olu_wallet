@@ -44,6 +44,20 @@ lib.callback.register('olu_wallet:studio:admin',function(src,a)
     local p=WalletIdentity(src);if not p then return no(WalletL('load_your_character_first')) end
     busy=true
     local ok,result=xpcall(function()
+        if a.op == 'pressPrices' then
+            local prices = a.prices
+            if type(prices) ~= 'table' then return no(WalletL('press_invalid_prices')) end
+            local normalized = {}
+            for i = 1, 3 do
+                local price = prices[i]
+                if type(price) ~= 'number' or price % 1 ~= 0 or price <= (normalized[i-1] or 0)
+                    or price > 2147483647 then return no(WalletL('press_invalid_prices')) end
+                normalized[i] = math.tointeger(price)
+            end
+            db.pressPrices = normalized
+            S.log(S.name(p), WalletL('press_prices'), table.concat(normalized, ' / '))
+            return S.snapshot()
+        end
         if a.op=='issue' then
             if type(a.target)~='number' or not math.tointeger(a.target) then return no(WalletL('select_a_holder')) end
             local r=S.issue(a,S.name(p));if not r.ok then return r end

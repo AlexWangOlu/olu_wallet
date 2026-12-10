@@ -177,9 +177,9 @@
   "card_present": "出示",
   "card_stow": "收起",
   "reader_stow": "收起证件扫描仪",
-  "reader_quick_print": "快印",
-  "reader_fine_print": "精印",
-  "reader_master_print": "典藏印制",
+  "reader_quick_print": "快印 · 粗制",
+  "reader_fine_print": "精印 · 普通",
+  "reader_master_print": "典藏 · 精制",
   "reader_stock": "印制工艺",
   "reader_document": "类型",
   "reader_given_name": "证件上的名",
@@ -371,5 +371,12 @@
   "plate_state": "伽利略天文台",
   "plate_social": "洛圣都市中心",
   "ui_proof_meta": "证件照样张",
-  "wallet_stream_unavailable": "钱包资源暂未加载，请稍后重试。"
+  "wallet_stream_unavailable": "钱包资源暂未加载，请稍后重试。",
+  "press_rough": "多处明显印坏，位置因卡而异",
+  "press_fine": "一到两处轻微印偏",
+  "press_master": "仅一处细微印痕，登记核验仍会拒绝",
+  "press_prices": "制卡商贩售价（全服）",
+  "press_save_prices": "保存售价",
+  "press_invalid_prices": "请输入由低到高的三个正整数价格。",
+  "press_price_changed": "售价刚刚变更，本次未扣款。请重新打开商贩菜单。"
 }

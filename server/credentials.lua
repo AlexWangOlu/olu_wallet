@@ -30,35 +30,67 @@ local function fingerprint(r)
         r.eyes or "",
     })
 end
-function C.register(serial, r, tier)
+-- Pick distinct printed areas once. Strength controls visibility, while the
+-- selected areas, ink faults and directions vary independently per card.
+local strengths = {{8,16}, {2,4}, {0.4,1.0}}
+local function impression(tier, area)
+    local range = strengths[tier]
+    local amount = math.random(range[1]*10, range[2]*10)/10
+    local effects = area == 'portrait' and {'split','tilt','crop','band'} or {'double','shift','skew','fade'}
+    return {
+        effect = effects[math.random(#effects)], amount = amount,
+        direction = math.random(2)==1 and -1 or 1, position = math.random(16,84)/100,
+        vertical = math.random(2)==1,
+    }
+end
+local function sampleStock(r, tier)
+    local front = r.kind=='social' and {'349:200','349:220','349:265','349:346','349:377'}
+        or {'278:106','277:188','277:215','248:239','248:257','29:396','351:413'}
+    if r.birth and r.kind~='social' then front[#front+1]='290:284' end
     local marks = {}
-    if tier == 1 or tier == 2 then
-        -- Only choose ink that is actually printed. Preserve the sampled marks in
-        -- the ledger: turning over, trading or reconnecting must not reroll stock.
-        local pool = r.kind == 'social' and {'349:200','349:220','349:265','349:346','349:377'}
-            or {'278:106','277:188','277:215','248:239','248:257','29:396','351:413'}
-        if r.birth and r.kind~='social' then pool[#pool+1]='290:284' end
-        for _=1,(tier==1 and math.random(2,4) or math.random(1,2)) do
-            local key=table.remove(pool,math.random(#pool));local sign=math.random(2)==1 and -1 or 1
-            local mark={x=0,y=0,skew=0,size=1};local effect=math.random(4)
-            if effect==1 then mark.y=sign*(tier==1 and math.random(6,12) or math.random(1,2))
-            elseif effect==2 then mark.size=1+sign*(tier==1 and math.random(18,32) or math.random(4,9))/100
-            elseif effect==3 then mark.skew=sign*(tier==1 and math.random(20,34) or math.random(4,9))/100
-            else mark.serif=true;mark.heavy=true;mark.x=sign*(tier==1 and 8 or 1) end
-            marks[key]=mark
-        end
-        if math.random(3)==1 then marks.reverse={digit=math.random(1,9)} end
+    -- A rough print always has at least one conspicuous fault on its face.
+    if r.kind~='social' then front[#front+1]='portrait' end
+    if tier==1 then
+        local first = r.kind~='social' and math.random(2)==1 and #front or math.random(#front)
+        local area = table.remove(front,first)
+        marks[area]=impression(tier,area)
     end
-    SetResourceKvp(
-        prefix .. serial,
-        json.encode({ signature = fingerprint(r), issued = tier == nil, marks = next(marks) and marks or nil })
-    )
+    for _,area in ipairs({'backHolder','backRef','backCaption','backTitle'}) do front[#front+1]=area end
+    local count = tier==1 and math.random(2,4) or tier==2 and math.random(1,2) or 1
+    for _=1,count do
+        local area = table.remove(front,math.random(#front))
+        marks[area] = impression(tier,area)
+    end
+    return marks
+end
+local function legacyTier(marks)
+    if not marks then return 3 end
+    if marks.print then return math.abs(marks.print.warp)>10 and 1 or 2 end
+    for _,mark in pairs(marks) do
+        if math.abs(mark.x or 0)>=8 or math.abs(mark.y or 0)>=6 or math.abs(mark.skew or 0)>=.19
+            or math.abs((mark.size or 1)-1)>=.17 then return 1 end
+    end
+    return 2
+end
+function C.prices()
+    return StudioRegistry.db.pressPrices or WalletCredentialDesk.prices
+end
+function C.register(serial, r, tier)
+    SetResourceKvp(prefix..serial, json.encode({
+        signature=fingerprint(r), issued=tier==nil, printVersion=2,
+        marks=tier and sampleStock(r,tier) or nil,
+    }))
 end
 function C.surface(serial, r)
     local v = row(serial)
     local copy = table.clone(r)
     copy.printRef=type(serial)=="string" and serial:match("^WS%d+$") or nil
     copy.lang=WalletLanguage
+    if v and v.issued == false and v.printVersion ~= 2 then
+        v.marks = sampleStock(r, legacyTier(v.marks))
+        v.printVersion = 2
+        SetResourceKvp(prefix..serial, json.encode(v))
+    end
     copy.impressions = v and v.marks or nil
     return copy
 end
@@ -92,12 +124,15 @@ local busy, last = {}, {}
 local function alias(v)
     return type(v) == "string" and #v <= 96 and utf8.len(v) and utf8.len(v) <= 24 and not v:find("%c") and v:match("%S")
 end
-lib.callback.register("olu_wallet:press:buy", function(src, station, tier, kind, first, lastName)
+lib.callback.register("olu_wallet:press:prices", function(src, station)
+    if StudioRegistry.present(src, station, "press") then return C.prices() end
+end)
+lib.callback.register("olu_wallet:press:buy", function(src, station, tier, kind, first, lastName, quotedPrice)
     if
         busy[src]
         or (last[src] or 0) > GetGameTimer()
         or math.type(tier) ~= "integer"
-        or not WalletCredentialDesk.prices[tier]
+        or tier < 1 or tier > 3
         or not WalletStudio.kinds[kind]
         or not alias(first)
         or not alias(lastName)
@@ -108,9 +143,11 @@ lib.callback.register("olu_wallet:press:buy", function(src, station, tier, kind,
     if not p then
         return false
     end
+    local price = C.prices()[tier]
+    if not price then return false end
+    if quotedPrice ~= nil and quotedPrice ~= price then return false, "press_price_changed" end
     busy[src] = true
     last[src] = GetGameTimer() + 1800
-    local price = WalletCredentialDesk.prices[tier]
     local charged = false
     local ok, done = xpcall(function()
         if
