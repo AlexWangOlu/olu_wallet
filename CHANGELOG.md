@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 · 2026-12-10
+
+### 中文
+
+- 八款钱包的选卡、抽卡和归位手势经过调整。玩家滚轮选卡时，右手让开卡面。专属动画加载过慢时会尝试通用握姿。
+- 驾驶位和乘客位坐稳后均可打开钱包。检视镜头随车辆转向和移动，换座或离车会释放镜头。
+- 新增手持证件扫描仪、制卡商贩和三类证件的背面图案。扫描随身证件可直接使用内置读卡器，扫描他人出示的证件需配置兼容的适配器。
+- 支持 Qbox、QBCore、ESX 和独立服务器，ox 组件可选。玩家可在同一工作台定制钱包，也可将现金撒成最多五堆供附近玩家拾取。
+
+### English
+
+- Card browsing, drawing and reseating now use revised hand poses across all eight wallets. The right hand clears the print during wheel selection. A slow style-specific animation can fall back to the shared grip.
+- Seated drivers and passengers can open a wallet. The inspection camera follows the vehicle and releases on a seat change or exit.
+- A handheld reader, credential vendors and distinct reverse artwork expand the document system. The built-in reader scans carried cards. Scanning a card another player presents requires a compatible adapter.
+- Qbox, QBCore, ESX and standalone servers are supported with optional ox providers. Players can customize wallets in one atelier workspace and scatter cash into up to five collectible piles.
+
 ## 1.2.0-rc.5 · 2026-12-10
 
 ### 中文
