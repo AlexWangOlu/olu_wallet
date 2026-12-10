@@ -370,5 +370,6 @@
   "plate_driver": "Del Perro Pier",
   "plate_state": "Galileo Observatory",
   "plate_social": "Los Santos, downtown",
-  "ui_proof_meta": "Portrait print"
+  "ui_proof_meta": "Portrait print",
+  "wallet_stream_unavailable": "Wallet assets are unavailable. Close and try again shortly."
 }

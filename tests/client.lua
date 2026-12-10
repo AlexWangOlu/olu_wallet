@@ -234,6 +234,58 @@ for _,kind in ipairs({'fern','loom'}) do
     assert(writes==0,kind..' submitted a stationary pose');print(('stable %s / 120 frames: %d pose writes'):format(kind,writes));commands.walletreset();step();cleared()
 end
 
+-- Check the actual indexed hand target, not just the cursor. A wheel detent or
+-- pointing at print must leave the hand in the margin; pressing the same card must not.
+do
+    local browse=WalletRig.browseHand;local s
+    WalletRig.browseHand=function(scene)s=scene;return browse(scene) end
+    for _,kind in ipairs({'saddle','nocturne','fern','relay','facet','letter','lune','loom'}) do
+        commands.walletpreview(0,{kind});run(120)
+        if s.design.mech then for i=1,4 do step(15);run(5) end end
+        run(90);assert(s.mode=='hover',kind)
+        for i,k in ipairs(s.design.slots) do
+            step(15);run(6)
+            assert(#(s.hand-browse(s))<.002,kind..': wheel moved hand over card')
+            local clearance
+            if s.design.mech then
+                local b=s.placedBase;local lip=WalletMechanisms.relative(b,WalletMechanisms.tip(s,i))-WalletSettings.socket
+                clearance=math.sqrt((lip.x-s.hand.x)^2+(lip.y-s.hand.y)^2)
+            else
+                local x,y=s.hand.x,s.hand.y
+                clearance=math.sqrt(math.max(k.x0-x,0,x-k.x1)^2+math.max(k.y0-y,0,y-k.y1)^2)
+            end
+            assert(clearance>.028,('%s: idle pinch only %.1f mm from slot %d'):format(kind,clearance*1000,i))
+        end
+        held=true;step(24);run(16);assert(s.mode=='pull',kind..': could not reach wheel-selected card')
+        assert(#(s.hand-s.gripPoint)<.024,kind..': pinch missed selected edge')
+        held=false;run(90);assert(s.mode=='hover' and #(s.hand-browse(s))<.002)
+        commands.walletreset();step();cleared()
+    end
+    WalletRig.browseHand=browse
+    local d=WalletCollection.saddle;local scene={design=d};local k=d.slots[1];local x=(k.x0+k.x1)/2
+    assert(WalletRig.hitBand(scene,x,k.y0-.002)==1 and not WalletRig.hitBand(scene,x,k.y0-.006))
+    assert(WalletRig.hitBand(scene,x,d.slots[4].y0)==4,'assist stole an exact cash hit')
+    print('PASS: all eight browse margins, wheel selection without reach, pinch on press, retreat after reseat and bounded edge assist')
+end
+
+-- A missing style atlas can use the shared reach atlas; a missing required
+-- asset must leave no camera/actor and release every requested dictionary.
+do
+    local has,request,release,notify=HasAnimDictLoaded,RequestAnimDict,RemoveAnimDict,lib.notify
+    local seen,freed={},{}
+    RequestAnimDict=function(d) seen[d]=(seen[d] or 0)+1 end
+    RemoveAnimDict=function(d) freed[d]=(freed[d] or 0)+1 end
+    local style=WalletCollection.loom.hands
+    HasAnimDictLoaded=function(d)return d~=style end
+    commands.walletpreview(0,{'loom'});run(80);assert(not camLive);run(60);assert(camLive)
+    commands.walletreset();step();cleared()
+    for _,d in ipairs({style,WalletSettings.hands,WalletSettings.pocket.dict}) do assert(seen[d]==1 and freed[d]==1) end
+    local notices=0;lib.notify=function(n) assert(n.description==WalletL('wallet_stream_unavailable'));notices=notices+1 end
+    HasAnimDictLoaded=function()return false end
+    commands.walletpreview(0,{'loom'});run(420);cleared();assert(notices==1)
+    HasAnimDictLoaded,RequestAnimDict,RemoveAnimDict,lib.notify=has,request,release,notify
+    commands.walletpreview(0,{'loom'});run(4);assert(camLive);commands.walletreset();step();cleared()
+end
 -- Rigid motion of the wrist must propagate to the actual streamed cover, not
 -- the camera. Check all folds AND all five mechanisms; never use camera updates
 -- as a proxy for a correctly held wallet.

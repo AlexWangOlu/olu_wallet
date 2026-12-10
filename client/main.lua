@@ -70,18 +70,51 @@ local function clean(s)
     end
     if s.requested then
         for _,h in ipairs(s.models) do SetModelAsNoLongerNeeded(h) end
-        RemoveAnimDict(s.hands);RemoveAnimDict(S.pocket.dict)
+        RemoveAnimDict(s.primaryHands);RemoveAnimDict(S.pocket.dict)
+        if s.fallbackRequested then RemoveAnimDict(S.hands) end
     end
 end
+local function streamError(s,reason,missing)
+    print(('[olu_wallet] stream %s (%s): %s'):format(s.kind,reason,table.concat(missing,', ')))
+    note(WalletL('wallet_stream_unavailable'))
+    return false
+end
+local function modelName(s,hash)
+    for _,name in pairs(s.design.models) do if joaat(name)==hash then return name end end
+    if s.fitting and joaat(s.fitting)==hash then return s.fitting end
+    if hash==s.cashHash then return hash==joaat('prop_anim_cash_note') and 'prop_anim_cash_note' or 'prop_cash_note_01' end
+    return tostring(hash)
+end
 local function load(s)
-    for _,h in ipairs(s.models) do if not IsModelInCdimage(h) or not IsModelValid(h) then error('wallet model not streamed') end end
-    s.requested=true;for _,h in ipairs(s.models) do RequestModel(h) end;RequestAnimDict(s.hands);RequestAnimDict(S.pocket.dict)
-    local deadline=GetGameTimer()+6500
-    local function modelsLoaded() for _,h in ipairs(s.models) do if not HasModelLoaded(h) then return false end end;return true end
-    while not (modelsLoaded() and HasAnimDictLoaded(s.hands) and HasAnimDictLoaded(S.pocket.dict)) do
-        if active~=s or s.ped~=PlayerPedId() or not eligible(s.ped,s.vehicle,s.seat) then return false end
-        if GetGameTimer()>deadline then error('model or anim dictionary timed out') end;Wait(0)
-    end;return active==s
+    for _,h in ipairs(s.models) do
+        if not IsModelInCdimage(h) or not IsModelValid(h) then return streamError(s,'invalid model',{modelName(s,h)}) end
+    end
+    s.requested=true;s.primaryHands=s.hands
+    for _,h in ipairs(s.models) do RequestModel(h) end
+    RequestAnimDict(s.primaryHands);RequestAnimDict(S.pocket.dict)
+    local started=GetGameTimer()
+    while active==s and s.ped==PlayerPedId() and eligible(s.ped,s.vehicle,s.seat) do
+        local elapsed=GetGameTimer()-started
+        local primary=HasAnimDictLoaded(s.primaryHands)
+        -- All six reach clips use the same pose atlas. Never substitute a stock animation.
+        if not primary and elapsed>=2000 and s.primaryHands~=S.hands and not s.fallbackRequested then
+            s.fallbackRequested=true;RequestAnimDict(S.hands)
+        end
+        local hands=primary and s.primaryHands or (s.fallbackRequested and HasAnimDictLoaded(S.hands) and S.hands)
+        local models=true
+        for _,h in ipairs(s.models) do if not HasModelLoaded(h) then models=false;break end end
+        local pocket=HasAnimDictLoaded(S.pocket.dict)
+        if hands and pocket and models then s.hands=hands;return true end
+        if elapsed>=6500 then
+            local missing={}
+            for _,h in ipairs(s.models) do if not HasModelLoaded(h) then missing[#missing+1]=modelName(s,h) end end
+            if not hands then missing[#missing+1]=s.primaryHands;if s.fallbackRequested then missing[#missing+1]=S.hands end end
+            if not pocket then missing[#missing+1]=S.pocket.dict end
+            return streamError(s,'timeout',missing)
+        end
+        Wait(0)
+    end
+    return false
 end
 local function prop(hash,ped)
     local p=GetEntityCoords(ped);local e=CreateObjectNoOffset(hash,p.x,p.y,p.z-3.0,false,false,false);assert(e~=0,'failed to spawn wallet prop')
@@ -206,7 +239,9 @@ local function open(s)
         if active~=s or not eligible(s.ped,s.vehicle,s.seat) or GetGameTimer()>=deadline then return end
         SetEntityLocallyInvisible(actor);Wait(0)
     end
-    SetEntityAnimSpeed(actor,s.hands,'reach',0.);SetEntityAnimCurrentTime(actor,s.hands,'reach',.10)
+    s.hand=WalletRig.browseHand(s)
+    s.lastFrame,s.row=WalletRig.reachFrame(s.hand,0)
+    SetEntityAnimSpeed(actor,s.hands,'reach',0.);SetEntityAnimCurrentTime(actor,s.hands,'reach',s.lastFrame/4549)
     SetEntityLocallyInvisible(actor);Wait(0) -- let GTA evaluate the pose before reading the palm
     if active~=s or not DoesEntityExist(actor) or not eligible(s.ped,s.vehicle,s.seat) then return end
     if s.vehicle then
@@ -289,11 +324,10 @@ local function open(s)
         if mode=='hover' and near and (mech or near==s.selected) then
             if mech then cursor=M.relative(base,M.tip(s,near))-S.socket else local k=s.design.slots[near];cursor=vector3((k.x0+k.x1)*.5,(k.y0+k.y1)*.5,k.dz) end
         elseif mode~='hover' and s.cursorBias then cursor=cursor+s.cursorBias end
-        target=cursor+vector3(.009,-.010,.018)
         if mode=='hover' and not s.working and (IsDisabledControlJustPressed(0,24) or IsDisabledControlJustPressed(0,237)) and not s.exit then
             if near then
                 s.edge=nil;s.grabMX,s.grabMY=s.mx,s.my;s.pick=near;s.cursorBias=cursor-rawCursor;s.card=s.cards[near];mode='reach';s.grabAt=now;originY=cursor.y;s.grabX=cursor.x
-                local k=s.design.slots[s.pick];local o=not mech and offset(s,s.pick);s.gripPoint=mech and cursor or vector3(clamp(cursor.x,k.x0+.004,k.x1-.004),clamp(cursor.y,k.y0,k.y1),o.z);s.travel=mech and M.extractVector(s,base,s.pick) or vector3(0,k.travel,.010)
+                local k=s.design.slots[s.pick];s.gripPoint=WalletRig.gripPoint(s,base,s.pick,cursor);s.travel=mech and M.extractVector(s,base,s.pick) or vector3(0,k.travel,.010)
             end
         end
         local zone
@@ -307,8 +341,8 @@ local function open(s)
                 local k=s.design.slots[s.pick]
                 if zone then s.action=zone;s.actionKind=WalletDocs.kind(k);s.exit=zone=='inspect' end
                 mode='hover'
-            elseif #(pinch-P.point(base,S.socket+target))<=S.contactRadius or cursor.y-originY>.004 or now-s.grabAt>=180 then
-                if mech then s.detached=s.pick else DetachEntity(s.card,true,false) end;card=vector3(0,0,0);mode='pull'
+            elseif #(pinch-P.point(base,S.socket+target))<=S.contactRadius or (cursor.y-originY>.004 and #(s.hand-target)<.032) or now-s.grabAt>=180 then
+                if mech then s.detached=s.pick else DetachEntity(s.card,true,false) end;card=vector3(0,0,0);s.pullAt=now;mode='pull'
             end
         end
         if mode=='pull' or mode=='free' then
@@ -325,9 +359,10 @@ local function open(s)
                     dist=math.max(dist,(s.my-s.grabMY)*.55)
                 end
                 if mech then dist=math.max(dist,math.sqrt(((s.mx-s.grabMX)*GetAspectRatio(false))^2+(s.my-s.grabMY)^2)*.32) end
-                local t=clamp(dist/k.travel,0,1)
+                -- Preserve early mouse travel, but never teleport from seated to fully loose in one tick.
+                local t=math.min(clamp(dist/k.travel,0,1),P.ease((now-s.pullAt)/90))
                 card=mech and s.travel*t or vector3(0,s.travel.y*t,s.travel.z*P.ease((t-.75)/.25));target=s.gripPoint+card
-                if t>=.999 then mode='free' end
+                if t>=.999 then mode='free';s.freeAt=now end
             else
                 card=P.lerp(card,vector3(cursor.x-s.grabX,cursor.y-originY,.018),alpha);target=s.gripPoint+card
             end
@@ -344,7 +379,9 @@ local function open(s)
             if mode=='free' then
                 local rel=pinch-P.point(base,S.socket+s.gripPoint)
                 local atFingers=vector3(dot(rel,base.x),dot(rel,base.y),dot(rel,base.z))
-                s.shownCard=atFingers -- no trailing spring between a free card and the pinch
+                -- Hand off from the exact exit point once; then follow the pinch without a trailing spring.
+                local blendIn=(now-s.freeAt)/75
+                s.shownCard=blendIn<1 and P.lerp(s.travel,atFingers,P.ease(blendIn)) or atFingers
             else s.shownCard=card end
             if mech then
                 local q=s.baseSlots[s.pick];P.place(s.card,{x=q.x,y=q.y,z=q.z,p=q.p+base.x*s.shownCard.x+base.y*s.shownCard.y+base.z*s.shownCard.z})
@@ -374,44 +411,27 @@ local function open(s)
             end
             if t>=1 and mode=='closing' and now-s.foldStartedAt>=S.closeMs then s.foldComplete=true;break end
         end
-        local engaged=mode=='reach' or mode=='pull' or mode=='free';grip=grip+((engaged and .985 or .015)-grip)*alpha
-
-        if mode=='opening' or mode=='closing' then target=mech and (M.relative(base,s.handle)-S.socket) or vector3(.075,-.028,.022) end
-        -- Filter in metres, not flattened clip time. Interpolating the latter would
-        -- sweep through unrelated hands whenever the cursor changes grid row.
-        -- If the wrist moves beneath a stationary mouse, keep the authored hand
-        -- pose instead of feeding that screen-space reprojection back to the arm.
-        -- Continue hit-testing every frame; clicks, wheel selection and drag use fresh sockets.
-        if mode=='hover' and not s.working and not s.exit then
-            if s.hoverPose and s.hoverX==s.mx and s.hoverY==s.my and wheel==0 then target=s.hoverPose
-            else s.hoverX,s.hoverY,s.hoverPose=s.mx,s.my,target end
-        else s.hoverPose=nil end
-        -- One fit per session, never a fingertip error integrator. Continuously
-        -- feeding the last rendered finger back into the atlas makes it hunt
-        -- between neighbouring rows even with an absolutely stationary mouse.
-        if not s.trim then
-            if mode=='hover' and not s.working and s.prevTarget and #(target-s.prevTarget)<.0005 then
-                s.still=(s.still or 0)+dt
-                if s.still>.30 then
-                    local ray=pinch-s.eye;local den=dot(ray,base.z)
-                    if math.abs(den)>.02 then
-                        local q=s.eye+ray*(dot(home-s.eye,base.z)/den)-home
-                        s.trim=vector3(clamp(target.x-dot(q,base.x),-.025,.025),clamp(target.y-dot(q,base.y),-.025,.025),0)
-                    end
-                end
-            else s.still=0 end
-            s.prevTarget=target
-        end
-        if s.trim then target=target+s.trim end
-        s.hand=s.hand or target
-        local gap=target-s.hand
-        if #gap>.0014 then s.hand=P.lerp(s.hand,target,1-math.exp(-dt*18)) end
-        local col=11*clamp((s.hand.x+.105)/.255,0,1)
-        local rf=64*clamp((s.hand.y+.08)/.22,0,1)
-        if not s.row or math.abs(rf-s.row)>.80 then s.row=math.floor(rf+.5) end
-        local layer=math.floor(grip*4+.5)
-        if s.row%2==1 then col=11-col end
-        local frame=(layer*65+s.row)*14+1+col
+        local engaged=mode=='reach' or mode=='pull' or mode=='free'
+        local handle=mode=='opening' and mech and s.dragHandle and held
+        local inContact=engaged or mode=='return' or handle
+        local closure=mode=='reach' and .32 or inContact and .985 or .015
+        grip=grip+(closure-grip)*alpha
+        if handle then target=M.relative(base,s.handle)-S.socket
+        elseif not inContact then target=WalletRig.browseHand(s) end
+        -- Calibrate on a settled, relaxed pose once. Measure in palm space so a
+        -- camera change cannot translate the hand. Never steer idle with the correction.
+        if not s.trim and mode=='hover' and #(s.hand-target)<.002 then
+            s.still=(s.still or 0)+dt
+            if s.still>.30 then
+                local rel=pinch-home
+                s.trim=vector3(clamp(s.hand.x-dot(rel,base.x),-.015,.015),clamp(s.hand.y-dot(rel,base.y),-.015,.015),0)
+            end
+        elseif not s.trim then s.still=0 end
+        s.prevTarget=target
+        if inContact and s.trim then target=target+s.trim end
+        -- Quick approach on press; a softer retreat after the card is seated.
+        if #(target-s.hand)>.0014 then s.hand=P.lerp(s.hand,target,1-math.exp(-dt*(inContact and 32 or 15))) end
+        local frame;frame,s.row=WalletRig.reachFrame(s.hand,grip,s.row)
         SetEntityAnimSpeed(ped,s.hands,'reach',0.)
         if not s.lastFrame or math.abs(s.lastFrame-frame)>.01 or math.abs(GetEntityAnimCurrentTime(ped,s.hands,'reach')*4549-frame)>.15 then SetEntityAnimCurrentTime(ped,s.hands,'reach',frame/4549);s.lastFrame=frame end
         local hint

@@ -80,6 +80,21 @@ local function stage(s)
     end
     return base
 end
+-- Exact band beats assistance. Only bridge small misses on exposed lips;
+-- overlapping halos resolve to the closest populated slot, never the first in inventory.
+local function hitBand(s,x,y)
+    local closest,limit=nil,.0035^2
+    for i,k in ipairs(s.design.slots) do
+        if WalletFlow.visible(s,k) then
+            local dx=math.max(k.x0-x,0,x-k.x1);local dy=math.max(k.y0-y,0,y-k.y1)
+            if dx==0 and dy==0 then return i end
+            local distance=dx*dx+dy*dy
+            if distance<limit then closest,limit=i,distance end
+        end
+    end
+    return closest
+end
+
 -- Intersect the screen ray with the printed card plane, in metres relative to the socket.
 local function pointer(s,b,home)
     SetMouseCursorThisFrame()
@@ -94,14 +109,42 @@ local function pointer(s,b,home)
     local t=dot(home-origin,b.z)/d;if t<0 then return vector3(0,0,.015),false end
     local v=origin+dir*t-home;local x,y=dot(v,b.x),dot(v,b.y)
     if s.design.mech then return vector3(clamp(x,-.105,.15),clamp(y,-.08,.14),0),s.mode=='hover' and M.pick(s) end
-    local hit
-    for i,k in ipairs(s.design.slots) do
-        if WalletFlow.visible(s,k) and x>=k.x0 and x<=k.x1 and y>=k.y0 and y<=k.y1 then hit=i;break end
-    end
+    local hit=hitBand(s,x,y)
     return vector3(clamp(x,-.105,.15),clamp(y,-.08,.14),0),hit
 end
 
+-- Keep the pointer as the drag origin, but land the pinch on exposed stock.
+-- On mechanisms, move along the lip, never farther out along the extraction axis.
+local function gripPoint(s,base,i,cursor)
+    if s.design.mech then
+        local q=s.baseSlots[i];local lip=(s.kind=='letter' and i~=4) and q.y or q.x
+        local side=dot(lip,base.x)-.35*dot(lip,base.y)
+        return cursor+vector3(dot(lip,base.x),dot(lip,base.y),dot(lip,base.z))*(side>=0 and .010 or -.010)
+    end
+    local k=s.design.slots[i]
+    return vector3(clamp(cursor.x+.012,k.x0+.004,k.x1-.004),
+        clamp(cursor.y,k.y0,k.y1),k.dz)
+end
+
+-- Keep pointer coordinates independent of fingertips. A full sweep of the mouse
+-- produces only a little anticipatory movement outside the print when browsing.
+local function browseHand(s)
+    local rest=S.browseHand[s.kind] or S.browseHand.saddle
+    return vector3(rest[1]+.010*((s.mx or .5)-.5),rest[2]+.008*(.5-(s.my or .5)),0)
+end
+
+-- Sample the original baked serpentine grid; never interpolate across row/layer seams.
+local function reachFrame(hand,grip,lastRow)
+    local col=11*clamp((hand.x+.105)/.255,0,1)
+    local rf=64*clamp((hand.y+.08)/.22,0,1)
+    local row=lastRow
+    if not row or math.abs(rf-row)>.80 then row=math.floor(rf+.5) end
+    if row%2==1 then col=11-col end
+    return (math.floor(grip*4+.5)*65+row)*14+1+col,row
+end
+
 WalletRig = {
+    gripPoint = gripPoint, hitBand = hitBand, browseHand = browseHand, reachFrame = reachFrame,
     clamp = clamp,
     dot = dot,
     project = project,

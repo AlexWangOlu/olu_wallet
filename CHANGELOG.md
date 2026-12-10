@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0-rc.5 · 2026-12-10
+
+### 中文
+
+- **选卡时更容易看清卡面。** 八款钱包各有右手待机位置。滚轮切换卡槽时，右手留在卡面边缘，按住抽卡才伸手。左手从背面托住钱包，食指和中指错开，减少对上沿的遮挡。
+- **抽卡和归位更连贯。** 指尖对准露出的卡边，快速拖动时卡片逐步滑出卡槽，再跟随手指。放回后右手自然退开。平面卡槽增加了 3.5 毫米的边缘容差，直接点中卡槽仍优先。
+- **动画加载失败时可以恢复。** 专属动画迟迟未就绪时，钱包会尝试通用握姿。必需资源缺失时会退出检视并提示重试，F8 控制台会列出缺失的模型或动画字典。
+
+### English
+
+- Each of the eight wallets has a resting position for the right hand. Scrolling through cards keeps the hand clear of the print until the player presses to draw. The left hand supports the wallet from behind with staggered fingers.
+- The pinch lands on the exposed edge. Even on a fast drag, the card slides out of the slot before following the fingers. The hand retreats after the card is reseated. Flat slots allow a 3.5 mm margin around visible edges, while a direct hit takes priority.
+- A slow style-specific animation can fall back to the shared grip. If required assets are unavailable, inspection closes cleanly, the player sees a retry message, and the F8 console lists the missing models or dictionaries.
+
 ## 1.2.0-rc.4 · 2026-12-09
 
 - Drivers and passengers can open a wallet once seated. The hands, wallet and inspection camera now follow the vehicle through movement and turns.

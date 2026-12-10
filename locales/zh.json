@@ -370,5 +370,6 @@
   "plate_driver": "德尔佩罗码头",
   "plate_state": "伽利略天文台",
   "plate_social": "洛圣都市中心",
-  "ui_proof_meta": "证件照样张"
+  "ui_proof_meta": "证件照样张",
+  "wallet_stream_unavailable": "钱包资源暂未加载，请稍后重试。"
 }
